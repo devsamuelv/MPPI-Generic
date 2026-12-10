@@ -150,7 +150,7 @@ flowchart LR
 
 ## 5. Where to go next
 
-- Implementing a new system: [dynamics_base.md](dynamics/dynamics_base.md) → [cost_base.md](cost_functions/cost_base.md).
+- Implementing a new system: follow the [custom dynamics and cost tutorial](tutorial_custom_system.md), then see [dynamics_base.md](dynamics/dynamics_base.md) → [cost_base.md](cost_functions/cost_base.md).
 - Choosing a controller/sampler: [controllers](controllers/README.md), [sampling distributions](sampling_distributions/README.md).
 - Running at fixed rate with a robot middleware: [`BasePlant`](core/base_plant.md).
 - Understanding performance and kernel layout: [core](core/README.md), [architecture](architecture.md).
