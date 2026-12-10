@@ -222,4 +222,4 @@ public:
 - Host and device `computeDynamics` are separate code paths; keep them in sync (the library's tests compare them).
 - The controller calls `GPUSetup()` for you; call `bindToStream` / `setParams` before or after, both are handled.
 - The cost function receives `output_array`, so choose `OutputIndex` to expose what the cost needs (e.g. extra derived quantities); the default `stateToOutput` only copies the first states.
-- `computeGrad` default returns `false`; feedback controllers needing Jacobians (DDP/CCM) require a model that returns `true`.
+- `computeGrad` default returns `false`; the DDP feedback controller then falls back to central finite differences of the dynamics (slower and less precise than an analytic Jacobian). Provide an analytic `computeGrad` when you can.

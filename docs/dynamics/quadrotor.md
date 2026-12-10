@@ -77,7 +77,7 @@ $$
 
 ## Jacobians
 
-`computeGrad` fills only a partial Jacobian (velocity/quaternion state derivatives are marked TODO in the source): $A_{0:3,3:6}=I$, $A_{10:13,10:13}=-\mathrm{diag}(1/\tau)$; $B_{3:6,3}=R_{:,3}/m$, the $B_{6:10,0:3}$ quaternion-rate block, and $B_{10:13,0:3}=\mathrm{diag}(1/\tau)$. It returns **`false`**, signalling that the Jacobian is incomplete/unusable for DDP.
+`computeGrad` fills only a partial Jacobian (velocity/quaternion state derivatives are marked TODO in the source): $A_{0:3,3:6}=I$, $A_{10:13,10:13}=-\mathrm{diag}(1/\tau)$; $B_{3:6,3}=R_{:,3}/m$, the $B_{6:10,0:3}$ quaternion-rate block, and $B_{10:13,0:3}=\mathrm{diag}(1/\tau)$. It returns **`false`**, signalling that the Jacobian is incomplete; DDP then ignores it and falls back to finite differences.
 
 ## Device implementation notes
 

@@ -100,8 +100,9 @@ public:
     xdot[S_INDEX(VEL_Y)] = u[C_INDEX(ACCEL_Y)] - params_.drag * x[S_INDEX(VEL_Y)];
   }
 
-  // Jacobians A = d(xdot)/dx and B = d(xdot)/du. Only needed by feedback controllers (DDP); write only the
-  // non-zero entries (the caller passes zero-initialised matrices).
+  // Optional analytic Jacobians A = d(xdot)/dx and B = d(xdot)/du, used by the DDP feedback controller. If you omit
+  // computeGrad (or return false) DDP falls back to central finite differences. Write only the non-zero entries
+  // (the caller passes zero-initialised matrices).
   bool computeGrad(const Eigen::Ref<const state_array>& x, const Eigen::Ref<const control_array>& u,
                    Eigen::Ref<dfdx> A, Eigen::Ref<dfdu> B)
   {
@@ -256,8 +257,8 @@ Points to understand:
 ## 3. Assemble and run
 
 The controller needs four components: dynamics, cost, a **sampling distribution** (here Gaussian noise) and a
-**feedback controller** (DDP; vanilla MPPI never calls it, but the template requires one and it is why
-`computeGrad` returns `true`). Then it is the usual receding-horizon loop.
+**feedback controller** (DDP; vanilla MPPI never calls it, but the template requires one). Then it is the usual
+receding-horizon loop.
 
 ### `point_mass_example.cu`
 
@@ -395,8 +396,8 @@ indicator; see [theory.md](theory.md#5-diagnostics-free-energy-estimate).
 - **Tuning:** pick $\lambda$, the noise std-dev and the rollout count with the [tuning tutorial](tutorial_tuning.md).
 - **Different noise:** swap `SAMPLER` for the colored-noise or smooth sampler ([sampling_distributions](sampling_distributions/README.md)).
 - **Disturbances / tracking error:** use `TubeMPPIController` or `RobustMPPIController` with a real DDP feedback
-  controller ([controllers](controllers/README.md), [feedback_controllers](feedback_controllers/README.md)); both need
-  `computeGrad` (already written above).
+  controller ([controllers](controllers/README.md), [feedback_controllers](feedback_controllers/README.md)); both
+  compute their feedback gains from your model (analytic `computeGrad` as written above, else finite differences).
 - **Maps and learned models:** cost functions that read a map use texture helpers, and learned dynamics use the network
   helpers ([nn_and_textures](nn_and_textures/README.md)).
 - **Real-time use with a robot:** wrap the controller in a plant ([core/base_plant.md](core/base_plant.md)).

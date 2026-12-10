@@ -15,6 +15,7 @@ files it documents under **Source:**.
 | [getting-started.md](getting-started.md) | requirements, build options, using the library from CMake, a complete minimal controller |
 | [tutorial_custom_system.md](tutorial_custom_system.md) | step-by-step: write your own dynamics and cost, then run a controller |
 | [tutorial_tuning.md](tutorial_tuning.md) | tuning the temperature, noise std-dev and number of rollouts, with diagnostics |
+| [tutorial_choosing_controller.md](tutorial_choosing_controller.md) | choosing between Vanilla, Colored, Tube and RMPPI, and what each requires of you |
 | [glossary.md](glossary.md) | plain-language definitions of MPPI, control and CUDA terms |
 | [theory.md](theory.md) | MPPI derivation (free energy, importance sampling), the exact formulas the code evaluates, Tsallis weights, smoothing |
 | [architecture.md](architecture.md) | component model, host/device duality, class hierarchy, one `computeControl()` call, kernel choice, streams |
@@ -60,7 +61,7 @@ flowchart TD
 
 ## Typical reading paths
 
-- **I want to run MPPI on my own system.** [getting-started](getting-started.md) → [tutorial](tutorial_custom_system.md) → [tuning](tutorial_tuning.md) →
+- **I want to run MPPI on my own system.** [getting-started](getting-started.md) → [tutorial](tutorial_custom_system.md) → [tuning](tutorial_tuning.md) → [choosing a controller](tutorial_choosing_controller.md) →
   [dynamics_base](dynamics/dynamics_base.md) ("How to write a new dynamics class") →
   [cost_base](cost_functions/cost_base.md) → [sampling distributions](sampling_distributions/README.md) →
   [controllers](controllers/README.md).

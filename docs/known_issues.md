@@ -42,7 +42,7 @@ changed. Each item says where it lives so the corresponding component page can b
 ## Dynamics (`include/mppi/dynamics/`)
 
 - Base `Dynamics` declares `printState`, `printParams`, `loadParams`, `updateModel` without definitions.
-- `QuadrotorDynamics::stateFromMap` returns a default-constructed array; `computeGrad` is partial and returns `false` (unusable for DDP); `zero_control_[3] = GRAVITY` is hover thrust only for 1 kg; the 0–36 N thrust range carries a `TODO`.
+- `QuadrotorDynamics::stateFromMap` returns a default-constructed array; `computeGrad` is partial and returns `false` (DDP therefore uses finite differences instead); `zero_control_[3] = GRAVITY` is hover thrust only for 1 kg; the 0–36 N thrust range carries a `TODO`.
 - `NeuralNetModel` (AutoRally): destructor calls `free()` on a `new`-allocated pointer; `printState`/`printParams` are declared but not defined; `FILLER_1` output is never set.
 - `linear.cu` includes `racer_dubins.cuh` unnecessarily; cart-pole device code uses `__sinf/__cosf` and wraps $\theta$ while host code uses `sinf/cosf`; `DoubleIntegratorDynamics::computeStateDisturbance` is host-only.
 - **`BicycleSlipParametric`**: the slip dynamics are commented out (device `computeDynamics` writes only brake/steer derivatives; host zeros `state_der`); its test still expects `STATE_DIM == 12` (enum gives 22); the `(const std::string&, cudaStream_t)` constructor is declared but undefined; the device `step` selects output threads with `tdy == O_INDEX(...) % blockIdx.y`.

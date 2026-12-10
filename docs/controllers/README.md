@@ -96,9 +96,11 @@ $$
 | Call sequence | `computeControl`; `slideControlSequence` | same | `computeControl`; `computeFeedback`; `slideControlSequence` | `updateImportanceSamplingControl`; `computeControl` (no slide) | as Colored |
 | GPU memory | $1\times$ | $1\times$ | $2\times$ | $2\times$ + candidate buffers | $1\times$ + MPPI control |
 | Cost | lowest | ≈ vanilla | ≈ 2× rollouts | ≈ 2× rollouts + eval rollouts | ≈ vanilla + planner iterations |
-| Status | maintained, used in examples/tests | maintained | maintained, tests | maintained, tests | legacy, does not compile with the current base |
+| Status | maintained, used in examples/tests | no dedicated controller test or example | maintained, tests | maintained, tests | legacy, does not compile with the current base |
 
 ## Choosing a controller
+
+For a longer walkthrough with code, see [../tutorial_choosing_controller.md](../tutorial_choosing_controller.md).
 
 ```mermaid
 flowchart TD
