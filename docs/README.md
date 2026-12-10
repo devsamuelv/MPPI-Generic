@@ -16,6 +16,7 @@ files it documents under **Source:**.
 | [tutorial_custom_system.md](tutorial_custom_system.md) | step-by-step: write your own dynamics and cost, then run a controller |
 | [tutorial_tuning.md](tutorial_tuning.md) | tuning the temperature, noise std-dev and number of rollouts, with diagnostics |
 | [tutorial_choosing_controller.md](tutorial_choosing_controller.md) | choosing between Vanilla, Colored, Tube and RMPPI, and what each requires of you |
+| [tutorial_real_time_plant.md](tutorial_real_time_plant.md) | running a controller in real time with `BasePlant`: threads, timing, simulated robot, real-robot mapping |
 | [glossary.md](glossary.md) | plain-language definitions of MPPI, control and CUDA terms |
 | [theory.md](theory.md) | MPPI derivation (free energy, importance sampling), the exact formulas the code evaluates, Tsallis weights, smoothing |
 | [architecture.md](architecture.md) | component model, host/device duality, class hierarchy, one `computeControl()` call, kernel choice, streams |
@@ -69,7 +70,7 @@ flowchart TD
   [architecture](architecture.md) → [core/mppi_common](core/mppi_common.md).
 - **I want robust control with tracking feedback.** [feedback_controllers](feedback_controllers/README.md) →
   [tube_mppi_controller](controllers/tube_mppi_controller.md) / [robust_mppi_controller](controllers/robust_mppi_controller.md).
-- **I want to run on a robot in real time.** [base_plant](core/base_plant.md), [buffered_plant](core/buffered_plant.md).
+- **I want to run on a robot in real time.** [real-time tutorial](tutorial_real_time_plant.md), [base_plant](core/base_plant.md), [buffered_plant](core/buffered_plant.md).
 - **I want to learn from examples and tests.** [project/examples](project/examples.md), [project/testing](project/testing.md).
 
 ## Citation

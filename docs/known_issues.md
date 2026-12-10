@@ -29,6 +29,7 @@ changed. Each item says where it lives so the corresponding component page can b
 - In the RMPPI kernels with more than two systems each non-nominal system overwrites the nominal cost slot (well defined only for one real system); `initEval*` kernels read controls with `candidate_sample_idx` but compute the likelihood-ratio cost with `global_idx`.
 - `computeFreeEnergy` scales variance by $\lambda$ (not $\lambda^2$); the "modified" term is marked `TODO` in source.
 - `BasePlant::updateState` writes `state_` without holding `access_guard_`; `Buffer::getSmoothedBuffer` dereferences `prev_position_.rbegin()` without an emptiness check; several `Buffer` accessors are unlocked; `BufferedPlant`'s constructor parameter is spelled `opt_stide`.
+- `BasePlant::updateState` treats a time as inside the plan when $r<\Delta t\,T$ ($r$ = time since the solution's state), but `Controller::interpolateControls`/`interpolateState` read columns `floor(r/dt)` and `floor(r/dt)+1`; for $r\in[\Delta t\,(T-1),\Delta t\,T)$ the upper index is $T$, which is out of range when `num_timesteps == MAX_TIMESTEPS`. Keep the latency below $\Delta t\,(T-1)$ ([tutorial_real_time_plant.md](tutorial_real_time_plant.md)).
 
 ## Controllers (`include/mppi/controllers/`)
 

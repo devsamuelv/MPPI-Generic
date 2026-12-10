@@ -400,5 +400,5 @@ indicator; see [theory.md](theory.md#5-diagnostics-free-energy-estimate).
   compute their feedback gains from your model (analytic `computeGrad` as written above, else finite differences).
 - **Maps and learned models:** cost functions that read a map use texture helpers, and learned dynamics use the network
   helpers ([nn_and_textures](nn_and_textures/README.md)).
-- **Real-time use with a robot:** wrap the controller in a plant ([core/base_plant.md](core/base_plant.md)).
+- **Real-time use with a robot:** wrap the controller in a plant ([real-time tutorial](tutorial_real_time_plant.md), [core/base_plant.md](core/base_plant.md)).
 - **Reference for every hook:** [dynamics_base.md](dynamics/dynamics_base.md), [cost_base.md](cost_functions/cost_base.md).

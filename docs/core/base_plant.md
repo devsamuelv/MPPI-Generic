@@ -142,6 +142,8 @@ The `getNew*Params(set_flag)` functions set the flag to `set_flag` (default clea
 
 ## Minimal subclass
 
+For a step-by-step walkthrough with a simulated robot, see [../tutorial_real_time_plant.md](../tutorial_real_time_plant.md).
+
 ```cpp
 class MyPlant : public BasePlant<MyController>
 {
