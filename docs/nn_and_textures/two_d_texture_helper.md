@@ -11,6 +11,8 @@
 
 $$\text{row}[i\,w+j]=\text{col}[j\,h+i]\quad(i<h,\ j<w).$$
 
+> **In words:** Converts a column-by-column array to row-by-row order: the texel in row $i$, column $j$ is read from $j\cdot h+i$ and stored at $i\cdot w+j$.
+
 The extent must have `depth == 0` (`setExtent` throws `std::runtime_error` otherwise); the extent given to the underlying texture `cudaExtent` thus is (w,h,0).
 
 ## API
@@ -36,6 +38,8 @@ With hardware linear filtering and normalized coords the sample at $(u,v)$ uses 
 $$
 f(q)=\Bigl[(x_1-q_x)\,Q_{00}+(q_x-x_0)\,Q_{10}\Bigr]\frac{y_1-q_y}{y_1-y_0}+\Bigl[(x_1-q_x)\,Q_{01}+(q_x-x_0)\,Q_{11}\Bigr]\frac{q_y-y_0}{y_1-y_0}
 $$
+
+> **In words:** Bilinear interpolation: the value at $q$ is a weighted blend of the four surrounding texels $Q_{ab}$, with weights proportional to proximity (first along $x$, then along $y$). At a texel centre you get that texel exactly; halfway between four you get their average.
 
 where $Q_{ab}$ is the texel at $(x_a, y_b)$ (`Q_11..Q_22` in code). `cudaFilterModePoint` returns the texel at `round(q)`. Address modes supported on the CPU: `Clamp` (clamps $q$ to $[0,w-1]$) and `Border` (returns `createPartialCudaTuple<DATA_T>(borderColor[0..3])` if $q\le0$ or $q>w-1$ — slightly stricter than hardware, which only returns border beyond the half-texel); other modes (`Wrap`, `Mirror`) throw `std::runtime_error`. Filter modes other than linear/point throw.
 

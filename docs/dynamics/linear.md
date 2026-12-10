@@ -27,6 +27,8 @@ $$
 \dot x = A x + B u,\qquad x_{t+1} = x_t + \dot x\,\Delta t,\qquad y = x_{t+1}
 $$
 
+> **In words:** The state's rate of change is a fixed linear mix of the current state ($A$, how the system drifts by itself) and the controls ($B$, how inputs push it). Euler integration advances the state by that rate times $\Delta t$, and the cost sees the full state.
+
 `step` is overridden (host and device) to fuse everything: host computes `state_der = A*state + B*control; next_state = state + state_der*dt; stateToOutput`. Device uses `mppi::matrix_multiplication::gemm1<S,S,1,THREAD_Y>(A, state, state_der)` then `gemm1<S,C,1,THREAD_Y>(B, control, state_der, 1.0f, 1.0f)` (accumulate), then writes `next_state[i]` and `output[i]` with a `threadIdx.y` stride. `computeDynamics` is therefore never used by `step`. Linear `computeGrad` returns `true` with `A = params.getA()`, `B = params.getB()` (exact Jacobian).
 
 ## Shared memory

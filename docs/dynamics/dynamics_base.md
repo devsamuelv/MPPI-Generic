@@ -122,6 +122,8 @@ u_i \leftarrow \begin{cases} z_i & |u_i| < d_i \\ u_i - d_i\,\operatorname{sign}
 u_i \leftarrow \min(\max(l_i, u_i), h_i)
 $$
 
+> **In words:** Each control passes through two filters: values smaller than the deadband $d_i$ are treated as the neutral value $z_i$, larger ones are shifted toward zero by $d_i$, and the result is clamped to the allowed range $[l_i,h_i]$ (actuator limits).
+
 Code: `control_deadband_[i]` $=d_i$, `control_rngs_[i].x` $=l_i$, `.y` $=h_i$, `zero_control_[i]` $=z_i$. The device version parallelises over `threadIdx.y`.
 
 ## Device interface (`float*`, inside the rollout kernel)

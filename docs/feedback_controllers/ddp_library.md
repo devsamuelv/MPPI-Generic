@@ -20,6 +20,8 @@ Discretisation is explicit Euler with `dynamics.f` the **continuous-time derivat
 
 $$x_{k+1}=x_k+\Delta t\,f(x_k,u_k)$$
 
+> **In words:** Euler integration: the next state is the current state plus the dynamics' rate of change $f$ times one time step $\Delta t$.
+
 **Initialisation.** $x_0=$`x0`; $u_k$ clamped to $[u_{min},u_{max}]$ for $k<H-2$ (the last two controls, $k=H-2$ and $H-1$, are not clamped here); rolled out with Euler.
 
 **Per iteration** (`iter_` times, no convergence test):
@@ -27,6 +29,9 @@ $$x_{k+1}=x_k+\Delta t\,f(x_k,u_k)$$
 1. *Linearise* at every $k$: $\Phi_k=I+\Delta t\,\partial f/\partial x$, $B_k=\Delta t\,\partial f/\partial u$ (`df_`), cost gradient/Hessian `dL_`, `d2L_` from `run_cost.dc/d2c`, cost `L_`.
 2. *Terminal boundary:*
 $$V_{xx,H-1}=\tfrac12(Q_f+Q_f^\top),\quad V_{x,H-1}=\nabla\ell_f(x_{H-1}),\quad V_{H-1}=\ell_f(x_{H-1}).$$
+
+> **In words:** the value function $V$ is the optimal cost-to-go from a state. At the last step only the terminal cost remains, so its value, slope $V_x$ and curvature $V_{xx}$ come directly from $\ell_f$.
+
 3. *Backward pass*, $k=H-2,\dots,0$ (Q-function expansion; the running cost is scaled by $\Delta t$):
 $$\begin{aligned}
 Q_x&=\Delta t\,\ell_x+\Phi_k^\top V_{x,k+1} &&(\texttt{qx\_})\\
@@ -35,13 +40,25 @@ Q_{xx}&=\Delta t\,\ell_{xx}+\Phi_k^\top V_{xx,k+1}\Phi_k &&(\texttt{qxx\_})\\
 Q_{ux}&=\Delta t\,\ell_{ux}+B_k^\top V_{xx,k+1}\Phi_k &&(\texttt{qux\_})\\
 Q_{uu}&=\Delta t\,\ell_{uu}+B_k^\top V_{xx,k+1}B_k &&(\texttt{quu\_})
 \end{aligned}$$
+
+> **In words:** $Q$ is the cost of "apply control $u$ now, then act optimally": this step's cost (times $\Delta t$) plus next step's value pulled back through the dynamics ($\Phi_k$, $B_k$). Subscripts denote slope ($Q_x$, $Q_u$) and curvature ($Q_{xx}$, $Q_{ux}$, $Q_{uu}$) w.r.t. state and control.
+
 Optimal affine policy $\delta u=\kappa+K\delta x$ minimising the quadratic model:
 $$K_k=-Q_{uu}^{-1}Q_{ux}\ (\texttt{Lk\_}),\qquad \kappa_k=-Q_{uu}^{-1}Q_u\ (\texttt{lk\_}),$$
+
+> **In words:** minimising the quadratic $Q$ over the control change gives $\delta u=\kappa+K\delta x$: $\kappa$ is a fixed correction and $K$ the feedback gain reacting to state error. $Q_{uu}$ is the control curvature and must be invertible; a large $Q_{uu}$ gives small gains.
+
 solved with `Eigen::LDLT` on $Q_{uu}$. **No Levenberg–Marquardt regularisation** ($Q_{uu}\to Q_{uu}+\mu I$) is implemented, and the control bounds are **not** enforced in the backward pass (BoxQP is unused). If the LDLT `info()` is not `Success` the solver logs `"Failed -- DEAD"` and calls `std::exit(-3)`. Value function recursion:
 $$V_{xx,k}=\mathrm{sym}\big(Q_{xx}+Q_{ux}^\top K_k\big),\quad V_{x,k}=Q_x+Q_{ux}^\top\kappa_k,\quad V_k=\tfrac12 Q_u^\top\kappa_k,\quad \mathrm{sym}(A)=\tfrac12(A+A^\top).$$
+
+> **In words:** substituting the policy back into $Q$ gives the value function's slope and curvature at step $k$, passed to step $k-1$. $V_k$ is the expected cost reduction; $\mathrm{sym}$ removes numerical asymmetry.
+
 (The standard form is $V_x=Q_x+K^\top Q_{uu}\kappa+K^\top Q_u+Q_{ux}^\top\kappa$, which reduces to the code's expression because $Q_{uu}\kappa=-Q_u$; and $V_k=\tfrac12\kappa^\top Q_u$ is the expected-reduction term. Note $V_k$ is stored, not accumulated, and `V_(H-1)` is the terminal cost.)
 4. *Forward pass with backtracking line search.* For step size $\alpha$ (start 1):
 $$u^{new}_k=\mathrm{clip}_{[u_{min},u_{max}]}\big(u_k+\alpha\kappa_k+K_k(x^{new}_k-x_k)\big),\quad x^{new}_{k+1}=x^{new}_k+\Delta t\,f(x^{new}_k,u^{new}_k).$$
+
+> **In words:** forward pass: the new control is the old one plus $\alpha$ times the feedforward $\kappa$ plus the gain times how far the new trajectory has drifted from the old, clipped to limits. $\alpha$ is the line-search step: start at 1, halve if the cost does not improve.
+
 Per-step cost $J_k=\Delta t\,\ell(x^{new}_k,u^{new}_k,k)$ for $k<H-1$ and the last entry is `V_(H-1)` (the terminal cost of the *old* trajectory). Accept if first iteration, or $\alpha<10^{-4}$, or $\sum_k J_k\le\sum_k J_k^{\text{prev iter}}$; else $\alpha\leftarrow\alpha/2$ and repeat. The accepted $(x^{new},u^{new})$ replace $(x,u)$.
 5. After the last iteration returns `OptimizerResult` with `Lk_` as `feedback_gain`, `lk_` as `feedforward_gain`.
 
@@ -86,7 +103,12 @@ Not thread-safe: `state`/`control` members are scratch.
 `TrackingCostDDP<Dynamics>(Q, R, num_timesteps)`: with per-step targets `traj_target_x_` ($S\times T$), `traj_target_u_` ($C\times T$):
 
 $$c(x,u,t)=(x-x_{d,t})^\top Q(x-x_{d,t})+(u-u_{d,t})^\top R(u-u_{d,t})$$
+
+> **In words:** the tracking cost at step $t$: squared deviation of the state from its target $x_{d,t}$ (weight $Q$) plus squared deviation of the control from its target $u_{d,t}$ (weight $R$).
+
 $$\nabla c=\begin{bmatrix}Q(x-x_{d,t})\\R(u-u_{d,t})\end{bmatrix},\qquad \nabla^2c=\begin{bmatrix}Q&0\\0&R\end{bmatrix}=\texttt{QR\_}$$
+
+> **In words:** the cost's slope (gradient) and curvature (Hessian) with respect to state and control, as the backward pass needs them; $Q$ and $R$ sit on the diagonal blocks, so state and control costs are uncoupled.
 
 As coded, `c` has **no ½ factor** while `dc`/`d2c` are those of $\tfrac12(\cdot)$ (gradient $Q(x-x_d)$, Hessian $Q$) — the cost value is only used for the line-search comparison, so the factor is a constant scale; mathematically the optimised objective is $\ell=\tfrac12(x-x_d)^\top Q(x-x_d)+\tfrac12(u-u_d)^\top R(u-u_d)$ (consistent with gradients/Hessians), and the tracking-cost values reported in `result.cost` are $2\times$ that times $\Delta t$.
 `setTargets(const float* traj_target, const float* control_target, int timesteps)` copies column-major (state/control-major per timestep) arrays, e.g. `Eigen::Matrix::data()` of a `STATE_DIM x T` matrix.

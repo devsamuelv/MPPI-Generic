@@ -10,6 +10,8 @@ Reference implementation of power-law ($1/f^\beta$) Gaussian noise, copied from 
 
 $$S(f) \propto f^{-\beta},\qquad \beta=\text{exponent}$$
 
+> **In words:** the noise power at frequency $f$ falls as $f^{-\beta}$. $\beta=0$ is white noise (independent per step), $\beta=1$ is pink and $\beta=2$ is brown noise, which are progressively smoother, more slowly varying signals.
+
 Algorithm: scale factors $s(f)=f^{-\beta/2}$ with low-frequency cutoff `fmin` (at least $1/N$), draw independent Gaussian real/imaginary parts with std $s(f)$ (imag. of DC and, for even $N$, Nyquist set to 0), inverse real FFT (`irfft`), divide by the theoretical $\sigma = 2\sqrt{\sum w^2}/N$ for unit variance. `size` is an int or tuple; the last axis is time. Running the file prints 20 samples with $\beta=1$, `fmin=0.07`. This is the mathematical model for the library's C++ `ColoredNoiseDistribution` ([sampling distributions](../sampling_distributions/README.md)); it is not called by the build or tests.
 
 ## `run_autoformatter.sh`

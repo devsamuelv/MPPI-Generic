@@ -16,11 +16,15 @@ $$
 t' = \min(t+s_c,\;T-1)
 $$
 
+> **In words:** the time index used to read the stored control is the current step shifted forward by the candidate's stride, but never past the last step.
+
 (`candidate_t = min(t + stride, num_timesteps - 1)`), i.e. the already-computed nominal sequence is advanced by the stride when the candidate is a later point on the nominal trajectory. The cost is the usual
 
 $$
 S_k=\frac1T\Big[\sum_t \texttt{runningCost}(y_t,u_t,t)+\texttt{likelihoodRatio}(u_t)+\texttt{terminalCost}(y_{T-1})\Big].
 $$
+
+> **In words:** the same average per-step cost as in the standard rollout: running cost plus noise-likelihood penalty plus terminal cost, divided by $T$.
 
 Output: `trajectory_costs_d[k]` for $k<$ `num_rollouts`. The controller then averages the $P$ costs per candidate.
 
@@ -31,6 +35,8 @@ Let $z_{nom}=$ `NOMINAL_STATE_IDX` (default 0) and $z\neq z_{nom}$ be the real s
 $$
 u^{real}_t = u_t + K(x^{real}_t,\,x^{nom}_t),\qquad \texttt{fb\_controller->k(x, x\_nom, t, theta\_fb, fb\_control)}
 $$
+
+> **In words:** a real system applies the sampled control plus a feedback correction $K(\cdot)$ that pushes its state $x^{real}$ back toward the nominal state $x^{nom}$, like a tracking controller.
 
 and the nominal system has $K=0$ (`if (thread_idz != NOMINAL_STATE_IDX)`). The feedback-filled control is clamped by `enforceConstraints` and written back with `writeControlSample`.
 
@@ -47,12 +53,16 @@ $$
 J_a\leftarrow\frac{J_a+\phi}{T},\qquad J_b\leftarrow\frac{J_b+\phi\,[z\ne z_{nom}]}{T}.
 $$
 
+> **In words:** add the terminal cost $\phi$ and divide by $T$. The $[z\ne z_{nom}]$ factor is 1 for real systems and 0 for the nominal one, so only real systems add $\phi$ to $J_b$.
+
 Finally, for every real system the *nominal* system's cost slot is **overwritten** (the results of the last real system processed win if $b_z>2$):
 
 $$
 J^{nom}_a \leftarrow \tfrac12 J^{nom}_a+\tfrac12\max\!\big(\min(J^{real}_b,\,V_{th}),\;J^{nom}_a\big),\qquad
 J^{nom}_a \leftarrow J^{nom}_a + J^{nom}_b,
 $$
+
+> **In words:** the nominal cost is first blended with a capped version of the real system's tracking cost ($V_{th}$ is the cap), then the nominal system's own second cost $J_b$ is added. The nominal plan is therefore penalised if tracking it is costly.
 
 with $V_{th}$ = `value_func_threshold`. Stored result: `trajectory_costs_d[k + z*num_rollouts] = J_a` for every system $z$ (so index $z_{nom}$ holds the combined nominal cost, and the real systems keep $J_a=\frac1T\sum(c+\ell)+\phi/T$).
 

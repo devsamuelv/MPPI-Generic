@@ -54,6 +54,8 @@ $$
 u^s_t\leftarrow\frac1{\eta_s}\sum_k w^s_k\, v^{k,s}_t .
 $$
 
+> **In words:** for each system (real and nominal): find its best cost $\rho_s$, give each sample an exponentially decaying weight relative to it, sum the weights to $\eta_s$, and set the new control to the weighted average of the sampled controls.
+
 With the default sampler param `use_same_noise_for_all_distributions = true` both systems see the same noise realisation $\epsilon$ (only the means differ). The two sampler distributions are updated independently and each is averaged around its own mean. Afterwards the nominal and actual trajectories are re-simulated (`computeStateTrajectory`):
 $x^{\mathrm{nom}}_{t+1}=f(x^{\mathrm{nom}}_t,u^{\mathrm{nom}}_t)$ from $x^{\mathrm{nom}}_0$, and $x_{t+1}=f(x_t,u_t)$ from the measured $x_0$.
 
@@ -65,6 +67,8 @@ $$
 \text{if}\;\; \rho_{\mathrm{real}} < \rho_{\mathrm{nom}} + \tau_{\mathrm{nom}}:\qquad
 x^{\mathrm{nom}}_{0:T-1}\leftarrow x_{0:T-1},\quad u^{\mathrm{nom}}_{0:T-1}\leftarrow u_{0:T-1},\quad \texttt{nominal\_state\_used}=0
 $$
+
+> **In words:** if the real system's best cost is not worse than the nominal's by more than the threshold $\tau_{\mathrm{nom}}$, the nominal plan is replaced with the real one (re-centre the tube); otherwise the old nominal is kept and feedback pulls the system back to it.
 
 otherwise the nominal trajectory is kept and `nominal_state_used = 1`. Here $\tau_{\mathrm{nom}}$ = `nominal_threshold_` and $\rho_{\mathrm{real}}$, $\rho_{\mathrm{nom}}$ are the baselines of the two systems. In words: as long as the real system (re-planned from the measured state) is **not worse than the nominal one by more than the threshold**, the tube is re-centred on the real system; if the disturbance has pushed the real system too far into a high-cost region, the nominal plan is preserved and the DDP feedback is relied on to pull the system back to it. A large threshold re-anchors almost always (≈ vanilla MPPI + feedback on the actual plan); a very small threshold keeps the nominal trajectory more often.
 
@@ -127,6 +131,8 @@ sequenceDiagram
 ```
 
 $$u_0 = u^{\mathrm{nom}}_0 + K_0\,(x - x^{\mathrm{nom}}_0).$$
+
+> **In words:** the applied control is the nominal control plus a correction $K_0$ times how far the measured state $x$ is from the nominal state.
 
 ## Public API
 

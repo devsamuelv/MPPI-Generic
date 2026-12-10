@@ -51,6 +51,8 @@ v(t)=(1-\alpha)\,v_a+\alpha\,v_b\quad(\text{vectors/floats/controls}),\qquad
 q(t)=\operatorname{slerp}(q_a,q_b;\alpha)\quad(\text{quaternion}).
 $$
 
+> **In words:** between two stored samples, $\alpha$ says how far along ($0$ = first sample $a$, $1$ = second sample $b$). Vectors are blended linearly; rotations use slerp, which blends along the shortest rotation.
+
 ### `getInterpState(double time) -> std::map<std::string,float>`
 
 Locks, returns an empty map if no positions are stored, otherwise interpolates every signal to `time` and flattens it into named floats:
@@ -78,6 +80,8 @@ Builds a uniformly sampled window of all the keys above ending at `latest_time`:
 $$
 t_i = t_{\text{latest}}-(\text{steps}-1)\,\Delta t_{buf}+i\,\Delta t_{buf},
 $$
+
+> **In words:** sample times are evenly spaced by $\Delta t_{buf}$ and end exactly at the latest time.
 
 so the last element equals the value at `latest_time` (oldest first).
 

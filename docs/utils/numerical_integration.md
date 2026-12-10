@@ -21,6 +21,8 @@ x_{k+1}&=x_k+\tfrac{dt}{6}(k_1+2k_2+2k_3+k_4)
 \end{aligned}
 $$
 
+> **In words:** Runge–Kutta 4 advances the state by $dt$ using four slope estimates $k_1\ldots k_4$ of the dynamics $f$ (at the start, twice at the midpoint, and at the end) and a weighted average of them, which is far more accurate than a single Euler step. $u$ is held constant over the step.
+
 Instead of calling `computeStateDeriv` directly, the implementation calls `dynamics->step(x, x_next, k, u, output, t=0, dt_i)` four times with step sizes $dt/2,dt/2,dt,dt/2$, each time taking the *output state derivative* `k_i` from `step` and the intermediate `x_next_i` as the next evaluation point (the commented-out lines show the direct formulation). Requirements on `DYN`: typedefs `state_array`, `control_array`, `output_array`, and a `step(const state&, state& next, state& deriv, const control&, output&, float t, float dt)` method that returns the state derivative in `deriv`. Note that `step` may itself apply dynamics-specific post-processing (e.g. angle wrapping, clamping) to `x_next_i`; `x_kp1` is not post-processed. Dynamics other than `rk4integrate`-based ones usually just use Euler (`x + dt*xdot`) inside `Dynamics::step`.
 
 ## Activation functions (`mppi::nn`, `activation_functions.cuh`)

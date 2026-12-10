@@ -95,6 +95,8 @@ e = [u_t<0](-u_t)-b,\quad \dot b = \operatorname{clamp}\!\big(k_b^\pm e,\,-b^{-}
 \dot\sigma = \operatorname{clamp}\!\big(k_s(c_u u_s-\sigma),\pm\dot\sigma_{\max}\big)
 $$
 
+> **In words:** Brake state $b$ chases the pressed brake pedal $-u_t$ (when $u_t<0$) at a limited rate, and the steering angle $\sigma$ chases the commanded angle $c_u u_s$ at gain $k_s$ with limited speed: both are slow actuators with rate clamps.
+
 ### 4.2 Intended model (code is present only as comments)
 
 With $F_{th} = \tanh\!\big(c_{rpm,2}\hat n^2 + c_{rpm,1}\hat n + c_{rpm,0}\big)\,s_{rpm}$ where $\hat n = \text{ENGINE\_RPM}/1000 - n_{\min}$, and the helper functions of `utils/activation_functions.cuh`:
@@ -102,6 +104,8 @@ With $F_{th} = \tanh\!\big(c_{rpm,2}\hat n^2 + c_{rpm,1}\hat n + c_{rpm,0}\big)\
 $$
 \text{tanh\_scale}(x;c)=c_1\tanh(c_0 x),\qquad \text{tanh\_vel\_scale}(x,v;c)=x\,c_1\tanh(c_0 v).
 $$
+
+> **In words:** Two shaping functions: $\text{tanh\_scale}$ is a smooth saturating curve (slope $c_0$ near zero, ceiling $c_1$); $\text{tanh\_vel\_scale}$ scales a quantity $x$ by a saturating function of speed $v$, so it fades out at standstill.
 
 (`act_func::tanhshrink_scale` etc. are referred to by the device comment variant; they are not active.) The host-comment variant reads:
 
@@ -118,14 +122,20 @@ $$
 \dot\psi = \omega,
 $$
 
+> **In words:** Yaw rate $\omega$ chases the geometric turn rate $\omega_p$ (from steering and speed) with gain $c_\omega$ and is damped by $c_{v\omega}$; heading $\psi$ changes at $\omega$.
+
 $$
 \dot v_x = \frac{F_x + F_x\cos\beta - F_y\sin\beta}{m} - c_{vx} v_x - n_x g_x + v_y\omega,\qquad
 \dot v_y = \frac{F_y + F_y\cos\beta + F_x\sin\beta}{m} - c_{vy} v_y - n_y g_y - v_x\omega,
 $$
 
+> **In words:** Body-frame accelerations: tyre and engine forces (rotated by steer angle $\beta$) over mass $m$, minus drag and slope gravity, plus the $v_y\omega$ and $-v_x\omega$ terms that arise because the body axes rotate.
+
 $$
 \dot x = v_x\cos\psi - v_y\sin\psi,\qquad \dot y = v_x\sin\psi + v_y\cos\psi,
 $$
+
+> **In words:** Body-frame velocities $(v_x,v_y)$ are rotated by heading $\psi$ into world-frame position rates.
 
 where $(n_x,n_y,n_z)$ is the mean body-frame surface normal from `RACER::computeBodyFrameNormals` (§6) and $g_x,g_y$ = `gravity_x`, `gravity_y`. The device comment variant uses a different, more elaborate parametrisation (clamped velocity terms with names such as `min_normal_x`, `max_slide_vel`, `mu_env` that **do not exist** in the current params struct). Treat §4.2 as design intent, not behaviour.
 
@@ -151,6 +161,8 @@ $$
 \text{TOTAL\_VELOCITY} = \operatorname{sign}(v_x)\sqrt{v_x^2+v_y^2}.
 $$
 
+> **In words:** The reported outputs are overwritten with sideways speed, sideways acceleration, yaw rate, and a signed total speed $\operatorname{sign}(v_x)\sqrt{v_x^2+v_y^2}$, so total speed is negative when reversing.
+
 **Device `step`**: same order using `params_p` from shared memory (`SHARED_MEM_REQUEST_GRD_BYTES != 0`) or `this->params_`; the per-thread `SharedBlock` array (`sb_mem[threadIdx.x + blockDim.x*threadIdx.z]`) is located after the 16-byte-aligned grid region. The four output overrides are distributed by `tdy == O_INDEX(...) % blockIdx.y` — a source oddity (`blockIdx.y` is typically 0/1, so this expression is suspect; it divides by `blockIdx.y`); treat device outputs `BASELINK_VEL_B_Y`, `ACCEL_Y`, `OMEGA_Z`, `TOTAL_VELOCITY` with caution.
 
 ### Uncertainty Jacobian
@@ -166,6 +178,8 @@ A=\begin{bmatrix}
 \end{bmatrix}
 $$
 
+> **In words:** The linearised error dynamics: each row says how fast the error in speed, heading, $x$ and $y$ changes in response to the others (e.g. heading changes position via $\cos\psi$, $\sin\psi$). The controller feedback gains $K$ enter through the first two rows.
+
 (`K_vel_x`, `K_x`, `K_y`, `K_yaw` from the parent params.) Compared with the Dubins version, $A_{\psi v}=0$ and the position rows include the lateral-velocity terms.
 
 ## 6. Textures and `RACER::computeBodyFrameNormals`
@@ -176,7 +190,7 @@ $$
 $$
 \begin{bmatrix} n_x' \\ n_y' \end{bmatrix} = \begin{bmatrix}\cos\psi & -\sin\psi\\ \sin\psi & \cos\psi\end{bmatrix}\begin{bmatrix} n_x \\ n_y \end{bmatrix}
 $$
- and averages the four: $\bar n = \tfrac14\sum_j n'_j$. If the texture is disabled, or the average is non-finite, it returns $(0,0,1)$. It is only referenced by the commented-out dynamics; `step` never calls it today.
+ and averages the four: $\bar n = \tfrac14\sum_j n'_j$ (the rotation turns each wheel's surface normal from the map frame into the car's body frame, and the average gives the slope under the car). If the texture is disabled, or the average is non-finite, it returns $(0,0,1)$. It is only referenced by the commented-out dynamics; `step` never calls it today.
 
 ## 7. Other API
 

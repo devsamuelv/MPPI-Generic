@@ -40,6 +40,8 @@ $$
 \text{index}(d,k,t,i) = \big((K\,d + k)\,T + t\big)\,m + i .
 $$
 
+> **In words:** the flat array position of the control for distribution $d$, rollout $k$, timestep $t$, control channel $i$. Control channels vary fastest, then time, then rollout, then distribution ($m$ = control dimension).
+
 `vis_control_samples_d_` has the same layout with `num_visualization_rollouts` replacing $K$ and is (re)allocated on `vis_stream_` (public member, default `nullptr` i.e. default stream; set with `setVisStream`). A `distribution_index >= num_distributions` is silently mapped to distribution 0 in all accessors.
 
 ## Lifecycle

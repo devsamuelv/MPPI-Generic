@@ -53,6 +53,9 @@ $$
 J_{fb} = \tfrac{1}{2}\,\lambda\,(1-\alpha)\sum_{i=1}^{m} R_{ii}\left(\frac{u^{fb}_i}{\sigma_i}\right)^2
 $$
 
+> **In words:** a penalty on the feedback correction $u^{fb}$ that Robust MPPI adds on top of the nominal controls: the bigger the correction relative to the noise scale $\sigma_i$, the higher the cost. $\lambda$ is the temperature; $(1-\alpha)$ scales the penalty down as $\alpha\to1$.
+
+
 with $R_{ii}$ = `params_.control_cost_coeff[i]`, $u^{fb}$ = `fb_u`, $\sigma_i$ = `std_dev[i]` (diagonal covariance assumed), $\lambda$ = `lambda`, $\alpha$ = `alpha`. The host and device versions are numerically the same.
 
 ### Contract with the rollout kernels
@@ -65,6 +68,9 @@ with $R_{ii}$ = `params_.control_cost_coeff[i]`, $u^{fb}$ = `fb_u`, $\sigma_i$ =
 $$
 S_k = \frac{1}{T}\Big(\sum_{t=0}^{T-1} \big[c(y_t,t) + \text{ctrl}_t\big] + \phi(y_T)\Big).
 $$
+
+> **In words:** the cost $S_k$ of rollout $k$ is the sum over the $T$ steps of the state cost $c$ plus the sampler's control-noise cost (ctrl), plus the terminal cost $\phi$, all divided by $T$, so costs are comparable across horizon lengths.
+
 4. `theta_c` is a per-block `float*` scratch region in dynamic shared memory whose size is requested through `SHARED_MEM_REQUEST_GRD_BYTES` (per block) and `SHARED_MEM_REQUEST_BLK_BYTES` (per rollout/thread) of the `Managed` base; set these in the derived constructor if the cost needs scratch. No bundled cost uses `theta_c` (they all ignore it).
 5. All device functions must be callable from every thread; only `threadIdx.y == 0` actually accumulates cost in the generic `computeRunningCost`, so a cost that wants to use `y`-parallelism has to override `computeRunningCost` itself.
 6. Cost objects are copied by value to the GPU: no host pointers, no `std::vector` members that the device reads. Device-resident resources (textures, helper objects) must be uploaded in `GPUSetup()/paramsToDevice()` and stored as raw handles in members of the device copy (see [autorally_costs.md](autorally_costs.md)).

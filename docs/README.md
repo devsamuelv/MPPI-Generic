@@ -13,6 +13,7 @@ files it documents under **Source:**.
 | Page | Contents |
 |---|---|
 | [getting-started.md](getting-started.md) | requirements, build options, using the library from CMake, a complete minimal controller |
+| [glossary.md](glossary.md) | plain-language definitions of MPPI, control and CUDA terms |
 | [theory.md](theory.md) | MPPI derivation (free energy, importance sampling), the exact formulas the code evaluates, Tsallis weights, smoothing |
 | [architecture.md](architecture.md) | component model, host/device duality, class hierarchy, one `computeControl()` call, kernel choice, streams |
 | [known_issues.md](known_issues.md) | bugs, stale code and sharp edges found while documenting (verify before relying) |

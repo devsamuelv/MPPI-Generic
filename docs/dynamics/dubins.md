@@ -20,11 +20,15 @@ $$
 \dot x = v\cos\psi,\qquad \dot y = v\sin\psi,\qquad \dot\psi = \omega
 $$
 
+> **In words:** A car-like point driving forward: state is position $(x,y)$ and heading $\psi$. It moves at speed $v$ in the direction it faces, and turns at the yaw rate $\omega$; both $v$ and $\omega$ are the controls.
+
 Integration (`updateState`, host and device):
 
 $$
 x_{t+1} = x_t + \dot x\,\Delta t,\qquad \psi_{t+1} = \operatorname{normalizeAngle}(\psi_t + \omega\,\Delta t)
 $$
+
+> **In words:** One Euler step: advance each quantity by its rate times the time step $\Delta t$; heading is then wrapped back into $[-\pi,\pi]$ so $359^\circ$ and $-1^\circ$ are treated as the same angle.
 
 (`angle_utils::normalizeAngle`; device version wraps only the element `S_INDEX(YAW)`, parallelised over `threadIdx.y`.)
 

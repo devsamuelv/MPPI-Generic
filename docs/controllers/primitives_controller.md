@@ -77,6 +77,8 @@ $$
 u^{\mathrm{mppi},\text{new}}_t=\frac1\eta\sum_k w_k\,\big(u^{\mathrm{mppi}}_t+\sigma\epsilon^k_t\big)
 $$
 
+> **In words:** the MPPI plan is updated as the weighted average of its perturbed samples (nominal plus noise scaled by $\sigma$); samples with lower cost have larger weights $w_k$, and $\eta$ is the sum of weights.
+
 into `control_mppi_` (`launchWeightedReductionKernel`).
 
 ### Selection
@@ -86,6 +88,8 @@ With $\rho_{\mathrm{mppi}}$ = `getBaselineCost()` and $h$ = `hysteresis_cost_thr
 $$
 \text{use MPPI plan if}\quad (N_{\mathrm{prim}}=0\wedge N_{\mathrm{iters}}>0)\ \vee\ \big(N_{\mathrm{prim}}>0\wedge N_{\mathrm{iters}}>0\wedge \rho_{\mathrm{mppi}}<\rho_{\mathrm{prim}}+h\big)
 $$
+
+> **In words:** MPPI is used only if iterations are enabled and either there are no primitives, or its best cost $\rho_{\mathrm{mppi}}$ is less than the best primitive cost plus a slack $h$. Otherwise the primitive plan is kept.
 
 In that case `control_ = control_mppi_`, it is uploaded as the nominal, and `nominal_state_used = 0`. Otherwise the primitive plan stays in `control_` and `nominal_state_used` records which primitive class won, from the winning sample index `best_idx` (using $f_0,f_1$): $1$ if `0 < best_idx <= f0*K` (colored noise on nominal), $2$ if `best_idx <= (f0+f1)*K` (piecewise noise on nominal), $3$ otherwise (new piecewise trajectory). (If both iteration counts are zero the primitive result is kept.)
 

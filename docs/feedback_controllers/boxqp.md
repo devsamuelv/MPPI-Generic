@@ -8,6 +8,8 @@
 
 $$\min_{x}\ \tfrac12 x^\top H x + g^\top x\quad\text{s.t.}\quad l\le x\le u,\qquad H\succ0$$
 
+> **In words:** find the point $x$ that minimises a bowl-shaped quadratic ($H$ is its curvature, $g$ its linear tilt) while staying inside the box $l\le x\le u$; in DDP this models control limits.
+
 Code names: `H`, `g`, `lower_bound`=$l$, `upper_bound`=$u$, `x0` (clamped into the box on entry).
 
 ## `BoxQPOptions<T>`
@@ -34,6 +36,9 @@ Algorithm per iteration, with $v(x)=g^\top x+\tfrac12x^\top Hx$ and gradient $\n
 4. Newton step on the free variables: $d_f=-H_{ff}^{-1}(g_f+H_{fc}x_c)-x_f$, $d_c=0$ (code: `grad_clamped = g + H*(x∘clamped)`). If $d^\top\nabla\ge0$ -> `NO_DESCENT_DIRECTION`.
 5. Projected Armijo search: $x_c=\Pi_{[l,u]}(x+sd)$, shrink $s\leftarrow s\cdot$`step_dec` while
 $$\frac{v(x_c)-v(x)}{s\,d^\top\nabla}<c.$$
+
+> **In words:** Armijo test: the step $s$ is kept only if the real decrease of $v$ is at least a fraction $c$ of the decrease the slope $d^\top\nabla$ predicted; while the ratio is below $c$, the step is shrunk.
+
 Abort with `MAX_LINESEARCH_ITERATIONS_EXCEEDED` when $s<$`min_step` (the current candidate is still accepted).
 
 ## Result codes

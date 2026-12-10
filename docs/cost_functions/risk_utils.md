@@ -29,9 +29,15 @@ $$
 \mathrm{VaR}_\alpha = c_{(i_0)} + (h-i_0)\big(c_{(i_1)}-c_{(i_0)}\big)
 $$
 
+> **In words:** sort the sampled costs from best to worst and read off the value at fraction $\alpha$ of the way along (interpolating between neighbours). VaR at 0.8 is a cost that 80 % of samples stay below.
+
+
 $$
 \mathrm{CVaR}_\alpha = \frac{\mathrm{VaR}_\alpha + \sum_{i=\lceil h\rceil}^{N-1} c_{(i)}}{1 + (N-\lceil h\rceil)}
 $$
+
+> **In words:** CVaR averages the worst tail: it takes the VaR value and all sorted costs from the $\lceil h\rceil$-th upward and averages them. It answers "how bad is it in the worst cases?", so a high $\alpha$ makes the controller cautious about rare bad outcomes.
+
 
 so $\alpha$ (`risk_tolerance`) is the quantile level: $\alpha=0.5$ gives the median, $\alpha\to1$ the worst case. `MAX`, `MIN`, `MEAN` are $\max_i c_i$, $\min_i c_i$, $\frac1N\sum_i c_i$. Note when $h$ is an integer, $c_{(h)}$ is counted twice in CVaR (once as VaR, once in the loop) — a source quirk.
 

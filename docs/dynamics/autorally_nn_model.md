@@ -41,6 +41,8 @@ $$
 \dot\psi = -\dot\psi_{\text{state}}
 $$
 
+> **In words:** Position changes follow the car's body-frame speeds $(u_x,u_y)$ rotated into the world by heading $\psi$; the heading rate is the negated yaw-rate state (a sign convention of the pose estimate). These parts are exact geometry, not learned.
+
 (the comment in source: the pose estimate gives the negative yaw derivative; `state_der(2) = -state(6)`.)
 
 Learned part, with $z = [x_{K}, \dots, x_{S-1}, u]$ (the last `DYNAMICS_DIM` states followed by the controls) and network $\mathrm{FNN}$:
@@ -48,6 +50,8 @@ Learned part, with $z = [x_{K}, \dots, x_{S-1}, u]$ (the last `DYNAMICS_DIM` sta
 $$
 \dot x_{K:S} = \mathrm{FNN}(z)
 $$
+
+> **In words:** A neural network takes the car's current dynamic states (roll, body velocities, yaw rate) and the controls, and predicts how those same states change, learned from driving data rather than derived from physics.
 
 i.e. `input(i) = state(i + S_DIM - DYNAMICS_DIM)`, `input(DYNAMICS_DIM + j) = control(j)`, and `state_der(i + S_DIM - DYNAMICS_DIM) = output[i]`. Roll, $\dot u_x$, $\dot u_y$, $\dot\psi$ are thus network outputs. Integration: base-class Euler.
 
@@ -58,6 +62,8 @@ i.e. `input(i) = state(i + S_DIM - DYNAMICS_DIM)`, `input(DYNAMICS_DIM + j) = co
 $$
 \frac{\partial \dot x}{\partial\psi} = -\sin\psi\,u_x-\cos\psi\,u_y,\ \frac{\partial \dot x}{\partial u_x}=\cos\psi,\ \frac{\partial \dot x}{\partial u_y}=-\sin\psi,\ \dots,\ \frac{\partial\dot\psi}{\partial\psi_{\text{state}}}=-1
 $$
+
+> **In words:** The Jacobian says how each rate of change responds to a small change in heading or speed (e.g. $\partial\dot x/\partial u_x=\cos\psi$: more forward speed moves the car along its heading). These are used by feedback controllers to linearise the model.
 
 then runs a forward pass (`computeDynamics`) and adds the network Jacobian from `helper_->computeGrad(ip_delta)` into the bottom-right block `jac.bottomRightCorner(DYNAMICS_DIM, DYNAMICS_DIM + C_DIM)`. `A = jac.leftCols(S_DIM)`, `B = jac.rightCols(C_DIM)`.
 

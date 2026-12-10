@@ -24,6 +24,8 @@
 
 $$u_{fb} = K_t\,(x_{act}-x_{goal}),\qquad u_{fb,j}=\sum_{i=0}^{n_x-1} K_t[j,i]\,e_i,\quad e=x_{act}-x_{goal}$$
 
+> **In words:** the correction is the gain matrix $K_t$ times the state error $e$; control component $j$ adds up each state error $e_i$ weighted by gain entry $K_t[j,i]$.
+
 by first zeroing `control_output`, then accumulating column `i` of $K_t$ (contiguous `CONTROL_DIM` floats) times $e_i$. It vectorises loads with `float4` when `CONTROL_DIM % 4 == 0`, `float2` when `% 2 == 0`, scalar otherwise — hence the 16-byte alignment of `fb_gain_traj_` and requirement that `control_output` is suitably aligned. `theta` is unused; no shared memory requested. `t` is not bounds-checked.
 
 ## Host side: `DDPFeedback<DYN_T, NUM_TIMESTEPS>`
@@ -46,6 +48,8 @@ Only the gains $K$ are used; the feed-forward `result_.feedforward_gain` and opt
 Linearised about the nominal $(x_{nom},u_{nom})$ with tracking cost
 
 $$\ell(x_t,u_t)=\tfrac12 (x_t-x_{d,t})^\top Q (x_t-x_{d,t})+\tfrac12 (u_t-u_{d,t})^\top R (u_t-u_{d,t}),\quad \ell_f=\tfrac12 (x_T-x_{d,T})^\top Q_f (x_T-x_{d,T})$$
+
+> **In words:** the cost penalises, at each step, squared deviation of the state from its target (weight $Q$) and of the control from its nominal (weight $R$), plus terminal state error (weight $Q_f$). Larger $Q$ means tighter tracking; larger $R$ means cheaper control.
 
 with $x_d=$`goal_traj`, $u_d=$`control_traj`, $u\in[u_{min},u_{max}]$. See [ddp_library.md](ddp_library.md) for the exact scaling used in code.
 

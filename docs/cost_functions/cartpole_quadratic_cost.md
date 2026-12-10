@@ -24,6 +24,9 @@ c(y) = w_x (y_0-y^*_0)^2 + w_v (y_1-y^*_1)^2 + w_\theta (y_2-y^*_2)^2 + w_\omega
 \phi(y) = w_T\, c(y)
 $$
 
+> **In words:** $c$ is a weighted squared distance between the cart-pole's current output $y$ (cart position, cart velocity, pole angle, pole angular velocity) and the target $y^*$; bigger weights mean that quantity matters more. $\phi$ is the same error at the final step, scaled by $w_T$.
+
+
 The angle difference is **not wrapped**: $\theta$ must be in the same branch as `desired_terminal_state[2]` (the cartpole dynamics keep $\theta$ unwrapped). The same `desired_terminal_state` is used for running and terminal costs (running cost ignores `timestep`, `crash_status`, `theta_c`).
 
 ## API

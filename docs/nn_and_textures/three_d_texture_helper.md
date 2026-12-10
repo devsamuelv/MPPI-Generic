@@ -36,6 +36,8 @@ f&=c_0(1-z_d)+c_1 z_d.
 \end{aligned}
 $$
 
+> **In words:** Trilinear interpolation: blend the eight surrounding texels $c_{abc}$. First interpolate along $x$ (four results), then along $y$ (two), then along $z$ (final $f$); each fraction $x_d,y_d,z_d\in[0,1]$ says how far past the lower corner the point is.
+
 `cudaFilterModePoint` returns the texel at `round(q)`. Address mode / filter mode on the GPU is whatever `texDesc` specifies (`updateAddressMode(i, dim, mode)`; `updateBorder`).
 
 ## Example (from tests)

@@ -10,11 +10,15 @@ For layer widths $n_0,\dots,n_{L-1}$ ($L$ = `NUM_LAYERS`, includes input and out
 
 $$h_{l+1}=\sigma(W_l h_l+b_l),\quad l=0,\dots,L-3,\qquad h_{L-1}=W_{L-2}h_{L-2}+b_{L-2}$$
 
+> **In words:** A layer multiplies its inputs by a weight matrix, adds a bias, and squashes each result with $\tanh$ (output between $-1$ and 1); the last layer skips the squashing so outputs can take any value. Stacking layers lets the network learn curved input-output relationships.
+
 with $\sigma=\tanh$ (`mppi::nn::tanh`), $W_l\in\mathbb{R}^{n_{l+1}\times n_l}$ stored **row-major**, $b_l\in\mathbb{R}^{n_{l+1}}$. The last layer is linear.
 
 `computeGrad` returns the Jacobian $A=\partial h_{L-1}/\partial h_0\in\mathbb{R}^{n_{L-1}\times n_0}$ by backprop using the cached pre-activations $z_l=W_lh_l+b_l$ (`weighted_in_`):
 
 $$A=\Bigl(\prod\nolimits\; \operatorname{diag}(1-\tanh^2 z_l)\,W_l\Bigr)\ \text{(in reverse layer order)}$$
+
+> **In words:** The Jacobian says how much each output changes per unit change of each input. It is found by chain rule: multiply the layer weights, each scaled by $1-\tanh^2$ (the slope of the squashing at that point), working from output back to input.
 
 ## Parameter layout
 

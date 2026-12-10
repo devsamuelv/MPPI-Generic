@@ -26,16 +26,25 @@ Let $N=2T$ (`sample_num_timesteps`: noise is generated for **twice** the horizon
 $$
 s_{j,i}=f_j^{-\beta_i/2}\quad\Rightarrow\quad S(f)=s^2\propto f^{-\beta_i}.
 $$
+
+> **In words:** each frequency gets amplitude $f^{-\beta/2}$, so its power falls as $f^{-\beta}$. $\beta=0$ is white noise (all frequencies equal), $\beta=1$ pink (slow wiggles stronger), $\beta=2$ brown/red (mostly slow, random-walk-like drift).
+
 2. Expected standard deviation of the resulting time series (so output has unit variance):
 $$
 \sigma_i=\frac{2}{N}\sqrt{\sum_{j=1}^{F-2}s_{j,i}^2+\Big(s_{F-1,i}\,\tfrac{1+(N\bmod 2)}{2}\Big)^2}\ .
 $$
+
+> **In words:** $\sigma_i$ is the natural standard deviation of the generated noise, found by summing the power over all frequencies. It is later divided out so the noise has unit variance. The last term is the Nyquist bin, counted at half weight when $N$ is even.
+
 3. Draw $a_{k,i,j},b_{k,i,j}\sim\mathcal N(0,1)$ (one cuRAND call for all $2\,B F$ numbers, $B=D\,K\,m$) and form $Z_{k,i,j}=s_{j,i}(a+\mathrm{i}b)$. The imaginary part is forced to $0$ for the DC bin ($j=0$) and, when $N$ is even (`num_freq % 2 == 1`), the Nyquist bin (`configureFrequencyNoise`).
 4. Inverse real FFT (`cufftExecC2R`, plan `plan_ = cufftPlan1d(N, CUFFT_C2R, D*K*m)`, bound to `stream_`): $y_{k,i}[t]=\sum_j Z_{k,i,j}e^{2\pi\mathrm{i}jt/N}$ (unnormalised).
 5. `rearrangeNoise` normalises, subtracts a decaying offset, and transposes `[traj][control][time]` $\to$ `[traj][time][control]`:
 $$
 \varepsilon_{k,t,i}=\frac{y_{k,i}[t]-y_{k,i}[t_0]\,\rho^{\,t}}{2T\,\sigma_i}\ ,\quad t_0=\text{optimization\_stride}.
 $$
+
+> **In words:** the final noise at step $t$ is the raw inverse-FFT value, minus a correction that makes it zero at the first non-executed step $t_0$ and fades as $\rho^t$ (with $\rho=0.97$, about 40% left after 30 steps), divided by $2T\sigma_i$ for unit variance.
+
    The subtraction makes the noise vanish at the first non-executed step (continuity with the already executed control) and fades out at rate $\rho$. (`variance[control_index] * 2 * num_timesteps` in the code equals $\sigma_i N$; the `2/N` factor in $\sigma_i$ and the unnormalised cuFFT together give unit-variance noise.)
 6. The unit-variance coloured noise is written into `control_samples_d_` and then turned into controls by the shared `setGaussianControls` kernel ($u=\mu+\bar\sigma\varepsilon$, with sample 0 / early steps / pure-noise rules, see [gaussian.md](gaussian.md)).
 

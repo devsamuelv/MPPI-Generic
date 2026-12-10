@@ -65,6 +65,8 @@ $$
 \text{smem}=\big[\,D\,T\,m\,\big]_4+\big[\,D\,m\,(\cdot T\text{ if time-specific})\big]_4+\big[\,B_xB_yB_z\,m\,\big]_4 ,\qquad\text{bytes}=4\cdot\text{smem}.
 $$
 
+> **In words:** GPU shared-memory size in floats: space for the means of all distributions, the std-devs, and one tile of noise per thread block. $D$ distributions, $T$ steps, $m$ controls; the total must fit the device limit.
+
 Per sample $(d,k,t)$, with $\bar\sigma=\text{std\_dev\_decay}^{\text{iteration\_num}}\,\sigma$:
 
 $$
@@ -75,6 +77,8 @@ u_{d,k,t}=\begin{cases}
 \end{cases}
 $$
 
+> **In words:** sample 0 and the already-executed first steps are the plain mean (no noise); the last ~1% of samples use zero mean plus noise (pure exploration); all others are the mean plus scaled random noise.
+
 where $p_{\text{pure}}=$ `pure_noise_trajectories_percentage`. So sample 0 is always the noise-free nominal trajectory, the first `optimization_stride` steps are noise-free, and the last $\approx 1\%$ are pure noise. Note that the kernel multiplies `std_dev_decay` as a scalar — pass `powf(decay, iteration_num)` (done in `generateSamples`). The kernel is also reused by colored noise, smooth-MPPI (on action derivatives) and NLN.
 
 ## Mean update
@@ -84,6 +88,8 @@ where $p_{\text{pure}}=$ `pure_noise_trajectories_percentage`. So sample 0 is al
 $$
 \mu_{i,t}\leftarrow\frac{1}{\eta}\sum_{k=0}^{K-1} w_k\,u_{i,k,t},\qquad \eta=\text{normalizer}=\sum_k w_k .
 $$
+
+> **In words:** the new mean control is the cost-weighted average of all sampled control sequences. Samples with large weight $w_k$ (low cost) pull the mean toward themselves; dividing by $\eta$ makes the weights sum to one.
 
 (Equivalent to $\mu_t+\sum_k\frac{w_k}{\eta}\delta u_{k,t}$ in the usual MPPI form because the samples already contain $\mu$.) The result is written to `control_means_d_` and mirrored asynchronously to the host `means_`. `setHostOptimalControlSequence` copies `control_means_d_[i]` to the user's host buffer; `copyImportanceSamplerToDevice` overwrites the mean with a (typically time-shifted) host sequence.
 
@@ -96,6 +102,8 @@ $$
 =\frac{\lambda(1-\alpha)}{2}\sum_i\frac{c_i\big[(u_i-\mu_i)^2-u_i^2\big]}{\sigma_i^2}
 $$
 
+> **In words:** a control-cost penalty from importance sampling: it is the log-likelihood ratio of the sample $u$ under "noise around the mean $\mu$" versus "noise around zero". Controls far from zero cost more, scaled by $\lambda$ (temperature), $c_i$ (per-control weight) and noise variance $\sigma_i^2$; $\alpha=1$ switches it off.
+
 i.e. $\tfrac{\lambda(1-\alpha)}{2}\,\big(\|u-\mu\|^2_{C\Sigma^{-1}}-\|u\|^2_{C\Sigma^{-1}}\big)$, the (scaled) log-likelihood ratio $\log q(u)/p(u)$ — equivalent to the textbook $\lambda\,\mu^\top\Sigma^{-1}\delta u$-style terms up to terms independent of the noise. Mapping: $\lambda\to$`lambda`, $\alpha\to$`alpha`, $\mu\to$`control_means_d_[(d*T+t)*m]` (device) or `means_` (host), $\sigma\to$ `std_dev` (the **un-decayed** `params_.std_dev` row for `dist_idx`, time-specific if enabled), $u\to$`u` (the sample actually executed, i.e. after constraint clipping). For samples with `sample_index >= (1 - pure_noise_trajectories_percentage) * num_rollouts` $\mu$ is replaced by $0$ (making the term 0 there). `alpha = 1` disables the term (a convention used by controllers whose `alpha` hyper-parameter is "coeff to turn off likelihood cost"); `alpha = 0` keeps it. With the default `control_cost_coeff = 0` it contributes nothing.
 
 Device implementation: parallelized over `threadIdx.y` via `mppi::p1::getParallel1DIndex<THREAD_Y>` — each y-thread accumulates a strided partial over the control dimensions and returns it; the calling kernel (`mppi_common.cu`) is responsible for combining the partials. It reads params from the shared-memory copy `theta_d` but reads $\mu$ from global `control_means_d_`.
@@ -107,6 +115,8 @@ For a feedback-control correction $u_{fb}$ the sampler provides
 $$
 \ell^{\text{fb}}_t(u_{fb})=\frac{\lambda(1-\alpha)}{2}\sum_i\frac{c_i\,u_{fb,i}^2}{\sigma_{d,t,i}^2}
 $$
+
+> **In words:** a penalty on the size of the feedback correction $u_{fb}$: larger corrections cost more, relative to the noise variance, with the same $\lambda$, $\alpha$ and $c_i$ scaling as the likelihood-ratio cost.
 
 via `computeFeedbackCost(u_fb, [theta_d,] t, distribution_idx, lambda, alpha)` (host Eigen and device overloads).
 

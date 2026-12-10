@@ -79,6 +79,8 @@ $$
 w_k=\exp\!\big(-(S_k-\rho)/\lambda\big),\qquad u^{\text{new}}_t=\frac{\sum_k w_k\,v^k_t}{\sum_k w_k}.
 $$
 
+> **In words:** each rollout gets a weight that shrinks exponentially with how much worse it is than the best one ($\lambda$ is the temperature: small = nearly only the best counts, large = plain average); the new control is the weight-averaged sample control.
+
 ## Comparison of variants
 
 | | Vanilla | Colored | Tube | Robust (R-MPPI) | Primitives |

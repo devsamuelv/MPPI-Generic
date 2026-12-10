@@ -16,6 +16,8 @@ $$
 S_k = \frac{1}{T}\left[\sum_{t=0}^{T-1}\Big(\texttt{computeRunningCost}(y^k_t,u^k_t,t) + \texttt{computeLikelihoodRatioCost}(u^k_t,\lambda,\alpha)\Big) + \texttt{terminalCost}(y^k_{T-1})\right]
 $$
 
+> **In words:** the cost of rollout $k$ is its average per-step cost: running state/control cost plus a penalty for how unlikely the sampled noise was, plus a final cost at the end, all divided by the horizon length $T$.
+
 The division by $T$ is `running_cost[0] / num_timesteps` and `terminalCost(...) / num_timesteps` in `computeAndSaveCost`. `lambda` is $\lambda$ (temperature), `alpha` is the control-cost mixing factor handed to the sampler's likelihood ratio term.
 
 **Baseline** (`computeBaselineCost`): $\rho = \min_k S_k$.
@@ -26,17 +28,23 @@ $$
 \tilde w_k = \exp\!\Big(-\tfrac{1}{\lambda}(S_k-\rho)\Big)
 $$
 
+> **In words:** each rollout gets an unnormalised weight that is 1 for the best rollout ($\rho$ is the lowest cost) and shrinks exponentially with how much worse it is. $\lambda$ is the temperature: small is greedy, large averages; a rollout $2\lambda$ worse gets weight $e^{-2}\approx0.14$.
+
 **Normalizer** (`computeNormalizer`): $\eta=\sum_{k=0}^{K-1}\tilde w_k$, so the normalised weights are
 
 $$
 w_k = \frac{\tilde w_k}{\eta} = \frac{1}{\eta}\exp\!\Big(-\tfrac1\lambda (S_k-\rho)\Big).
 $$
 
+> **In words:** dividing by the sum $\eta$ makes the weights add up to 1, so $w_k$ is the share of "vote" rollout $k$ gets.
+
 **Control update** (`weightedReductionKernel`; for vanilla MPPI the sampler distribution classes perform the equivalent update, see [`../sampling_distributions/README.md`](../sampling_distributions/README.md)). With `du_d` holding the sampled perturbations $\delta u^k_t$:
 
 $$
 u^{\text{new}}_t = \sum_{k=0}^{K-1} w_k\,\delta u^k_t
 $$
+
+> **In words:** the new control change is the weighted average of all sampled noise perturbations $\delta u^k_t$; cheap rollouts pull the nominal controls toward their noise, expensive ones barely count.
 
 (the result is the *delta* to add to the nominal control; the kernel writes only the weighted sum of `du_d`).
 
@@ -45,6 +53,8 @@ $$
 $$
 \tilde w_k=\begin{cases}\exp\!\Big(\dfrac{\ln(1-\Delta_k/\gamma)}{r-1}\Big)=\Big(1-\dfrac{\Delta_k}{\gamma}\Big)^{\frac{1}{r-1}}, & \Delta_k<\gamma\\[2ex] 0,&\text{otherwise.}\end{cases}
 $$
+
+> **In words:** an alternative weighting that falls off as a power law and is exactly zero for rollouts costing at least $\gamma$ more than the best. $\gamma$ sets the cutoff and $r$ sets the sharpness of the falloff.
 
 This is the $q$-exponential ("Tsallis") weighting used by the Tsallis/CEM shaping functions; weights are normalised exactly like the exponential ones.
 
@@ -56,9 +66,13 @@ $$
 \operatorname{Var}(\hat F)=\lambda\Big(\frac1K\sum_k\tilde w_k^2-\bar w^2\Big)
 $$
 
+> **In words:** these are statistics of the weights. $\bar w$ is their mean, $\hat F$ is a log-mean-exp estimate of the "free energy" (a soft minimum of the sampled costs), and $\operatorname{Var}(\hat F)$ is how spread out the weights are.
+
 $$
 \beta=\frac{\operatorname{Var}(\hat F)}{\bar w\sqrt K},\qquad \hat F_{\text{mod}}=\lambda\Big(\beta+\tfrac12\beta^2\Big).
 $$
+
+> **In words:** $\beta$ is the spread relative to the mean, scaled by $\sqrt K$, so it shrinks as more samples are used. $\hat F_{\text{mod}}$ turns it into a correction term that is large when the weights are dominated by a few samples.
 
 Mapping: `free_energy` $=\hat F$, `free_energy_var` $=\operatorname{Var}(\hat F)$, `free_energy_modified` $=\hat F_{\text{mod}}$. (Source comment: "TODO Figure out the point of the following lines" for $\hat F_{\text{mod}}$; note the variance as coded multiplies by $\lambda$, not $\lambda^2$.)
 
@@ -158,6 +172,8 @@ $$
 \texttt{y\_d}\big[\,((K\cdot z+k)\,T+t)\cdot O\ +\ j\,\big]=y^{k,z}_{t,j}.
 $$
 
+> **In words:** the output $j$ of rollout $k$ at time $t$ for system $z$ is stored in a flat array, ordered by system, then rollout, then time step, then output component ($O$ = output dimension).
+
 Layout of `y_d`: `[z][k][t][OUTPUT_DIM]`, i.e. `num_rollouts*blockDim.z*num_timesteps*OUTPUT_DIM` floats (this is the controller's `output_d_`).
 
 ### `rolloutCostKernel<COST_T, SAMPLING_T, COALESCE = true>` (split step 2)
@@ -176,6 +192,8 @@ Like `rolloutKernel` but (a) reads controls with `readVisControlSample`; (b) doe
 $$
 c_{k,t}=\frac{1}{T}\big(\texttt{computeRunningCost}(y_t,u_t,t)+\texttt{computeLikelihoodRatioCost}\big)\ \ (t\ge1),\qquad c_{k,T}=\frac{\texttt{terminalCost}}{T}
 $$
+
+> **In words:** each time step gets its own cost, the running cost plus noise-likelihood penalty divided by $T$, with the terminal cost as one extra final entry. This lets the cost be visualised over time instead of summed.
 
 Costs are stored in `cost_traj_d` with layout `[z][k][T]` for $t<T$ plus the terminal at `(z*K + k)*(T+1)+T` (**note the `T+1` stride for the terminal entry but `T` for the running entries** – see [Gotchas](#gotchas-and-oddities)). `crash_status_d[k*T + t]` receives the `crash_status` int. Cost row `running_cost[t-1]` (cost evaluation is skipped at `t=0`, so entry `T-1` is never written by this loop; costs are shifted by one). The copy-back to global memory is vectorised to `float4` if `T%4==0`, `float2` if `T%2==0`, else scalar.
 

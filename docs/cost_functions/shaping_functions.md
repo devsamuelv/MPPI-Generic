@@ -15,15 +15,24 @@ $$
 w_k = \exp\!\big(-\gamma\,(S_k-\beta)\big),\qquad \eta=\sum_k w_k
 $$
 
+> **In words:** subtract the best (lowest) cost $\beta$, then give each rollout weight $e^{-(S_k-\beta)/\lambda}$: the best gets 1, worse ones decay toward 0. A rollout $\lambda$ worse than the best gets weight $e^{-1}\approx0.37$; small $\lambda$ = greedy, large $\lambda$ = near-uniform averaging. $\eta$ is the sum of weights, used to normalise.
+
+
 **Tsallis (`TsallisTransform`, in mppi_common):** with `gamma` $=g$ and `r` $=r$,
 $$
 w_k=\begin{cases}\exp\!\Big(\dfrac{\ln\!\big(1-(S_k-\beta)/g\big)}{r-1}\Big)=\big(1-\tfrac{S_k-\beta}{g}\big)^{\frac1{r-1}} & S_k-\beta<g\\ 0&\text{else}\end{cases}
 $$
 
+> **In words:** a heavier-tailed alternative to the exponential. Weight falls from 1 for the best rollout to exactly 0 once a rollout is $g$ worse than the best, with the exponent $1/(r-1)$ setting the curve's shape; rollouts beyond the cutoff are ignored entirely.
+
+
 **CEM (`CEMShapingFunction::computeWeight`):** with elite fraction $\gamma_{cem}$ = `params_.gamma`
 $$
 w_k = \begin{cases}\dfrac{1}{K\gamma_{cem}+1} & S_k\ge\beta_{cem}\\[2pt] 0 & S_k<\beta_{cem}\end{cases}
 $$
+
+> **In words:** cross-entropy-style selection: every sample at or beyond the threshold cost $\beta_{cem}$ gets the same weight and the rest get zero, so the update is a plain average over the chosen group of about a fraction $\gamma_{cem}$ of the samples (see the oddities below for which end of the cost range is chosen).
+
 where $\beta_{cem}$ is the cost at sorted position $\lfloor K\gamma_{cem}\rfloor$ in *descending* order (see the oddities below).
 
 ## `ShapingFunctionParams`
@@ -55,6 +64,9 @@ F=-\frac{1}{\gamma}\ln\bar w+\beta,\qquad
 a=\frac{\sigma_F^2}{\bar w\sqrt K},\qquad
 F_{mod}=\frac1\gamma\Big(a+\tfrac12a^2\Big)
 $$
+
+> **In words:** $F$ is the "free energy", a soft-minimum estimate of the achievable cost (the log of the average weight, shifted back by the baseline $\beta$). $\sigma_F^2$ is the spread of the weights, $a$ measures that spread relative to the mean weight and sample count, and $F_{mod}$ is a correction built from $a$ (its purpose is unclear in the source).
+
 
 Source comment: "TODO Figure out the point of the following lines" for $a$ ("weird_term"). The controllers' equivalent is `mppi::kernels::computeFreeEnergy`.
 

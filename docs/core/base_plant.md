@@ -64,6 +64,8 @@ $$
 s_{\text{last}}=\max\!\Big(\operatorname{round}\!\big(\tfrac{t_s-t_u}{\Delta t}\big),\;s_{\text{target}}\Big),
 $$
 
+> **In words:** the plan is shifted by the number of control steps that elapsed between state updates, but by at least the configured target stride.
+
 with $\Delta t$ = `controller_->getDt()` and $s_{\text{target}}$ = `optimization_stride_`; on the first iteration `dt=0`, `last_optimization_stride_=0`.
 
 ## Control iteration

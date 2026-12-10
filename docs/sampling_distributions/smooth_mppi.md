@@ -24,15 +24,24 @@ Let $v_{k,t}$ be the derivative ("action-derivative") sample and $\bar v_t$ the 
 $$
 \bar v_t\leftarrow\bar v_{\min(t+s,\,T-1)},\qquad s=\text{optimization\_stride}.
 $$
+
+> **In words:** slide the mean action-derivative forward by $s$ steps so the old plan lines up with the new, later start time; the final value is repeated to fill the end.
+
 3. Run the Gaussian kernel on the derivatives (`setGaussianControls` with `deriv_action_mean_d_`, `std_dev_d_`, `deriv_action_noise_d_`):
 $$
 v_{k,t}=\bar v_t+\bar\sigma_t\odot\varepsilon_{k,t}
 $$
+
+> **In words:** each sampled action derivative (rate of change of the control) is the mean rate plus Gaussian noise scaled by $\bar\sigma_t$.
+
 (sample 0, steps $t<s$, and the pure-noise tail follow the same rules as the Gaussian sampler).
 4. `integrateNoise` converts derivatives to controls using the *control* mean `control_means_d_` ($\mu$):
 $$
 u_{k,t}=\mu_t+v_{k,t}\,\Delta t .
 $$
+
+> **In words:** the sampled control is the control mean plus the sampled rate times the time step $\Delta t$. Because the noise acts on rates and is scaled by small $\Delta t$, perturbations are gentler than direct control noise.
+
 Note this is a per-step offset from the mean $\mu_t$, not a cumulative sum over $t$; smoothness comes from how $\bar v$ and $\mu$ are updated, together with the derivative noise being scaled by $\Delta t$ (it is the formulation implemented in the repo; the cumulative integration is *not* performed in the kernel).
 
 ```mermaid

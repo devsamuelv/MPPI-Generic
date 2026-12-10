@@ -19,11 +19,15 @@ h_t &= o_t\odot\tanh(c_t)
 \end{aligned}
 $$
 
+> **In words:** Gates are 0-to-1 dials from the new input $x_t$ and previous hidden $h_{t-1}$: input $i$ (how much new content $g$ to write), forget $f$ (how much old cell memory $c$ to keep), output $o$ (how much memory to reveal as hidden $h$). $\odot$ is element-wise product.
+
 Members: `W_i*_` = input weights ($H\times I$, row-major: `W_ii_, W_fi_, W_oi_, W_ci_`), `W_*m_` = recurrent "memory" weights ($H\times H$: `W_im_, W_fm_, W_om_, W_cm_`), `b_i_, b_f_, b_o_, b_c_` ($H$; PyTorch's `bias_ih+bias_hh` are summed at load). The cell candidate $g_t$ is named "c" in members (`W_ci_`, `b_c_`, `temp_cell_update`).
 
 Output head (`output_nn_`, an `FNNHelper<USE_SHARED>`), input is the concatenation $[h_t;\,x_t]$ (hidden first):
 
 $$y_t=\mathrm{FNN}\bigl([h_t;\,x_t]\bigr),\qquad n_0^{\text{FNN}}=H+I\ (\text{asserted in } \texttt{setupMemory}).$$
+
+> **In words:** The prediction is made by a small feed-forward network fed with the LSTM's memory summary $h_t$ stacked with the current input $x_t$.
 
 ## Config
 

@@ -34,10 +34,14 @@ $$
 \dot v = \frac{F + m_p s\,(l_p\dot\theta^2 + g c)}{m_c + m_p s^2}
 $$
 
+> **In words:** State is cart position $x$, cart velocity $v$, pole angle $\theta$ and angular rate $\dot\theta$; $F$ is the horizontal push on the cart. Position changes at the velocity, and the cart accelerates from the push plus the pole's swinging (centrifugal $l_p\dot\theta^2$ and gravity $g$ terms), divided by the effective inertia.
+
 $$
 \dot\theta = \dot\theta,\qquad
 \ddot\theta = \frac{-F c - m_p l_p \dot\theta^2 c s - (m_c+m_p) g s}{l_p\,(m_c + m_p s^2)}
 $$
+
+> **In words:** The angle changes at the angular rate; the pole's angular acceleration comes from the cart push $-Fc$ (shoving the cart tips the pole back), a centrifugal coupling, and gravity $-(m_c+m_p)g s$ pulling the pole away from upright, scaled by pole length.
 
 Code mapping: `state_der[POS_X]` $=\dot x$, `[VEL_X]` $=\dot v$, `[THETA]` $=\dot\theta$, `[THETA_DOT]` $=\ddot\theta$; `m_c, m_p, l_p` = `params_.cart_mass/pole_mass/pole_length`.
 

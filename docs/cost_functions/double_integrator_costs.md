@@ -27,6 +27,9 @@ $$
 c = \gamma_d^{\,t}\,C\cdot\mathbb 1\!\left[\rho^2<r_{in}^2 \ \lor\ \rho^2>r_{out}^2\right] + w_v\,|v-v^*| + w_v\,|L-L^*|
 $$
 
+> **In words:** a fixed penalty $C$ (discounted by $\gamma_d^t$) if the point is inside the inner circle or outside the outer circle ($\mathbb 1[\cdot]$ is 1 when true, else 0), plus absolute-value penalties for deviating from the target speed $v^*$ and target angular momentum $L^*$ (i.e. circling counter-clockwise at the right pace).
+
+
 (`powf(discount, timestep)`); $\phi=0$. `crash_status` is *not* touched (the code that set it is commented out). Params: `DoubleIntegratorCircleCostParams`. Class `DoubleIntegratorCircleCost(cudaStream_t = nullptr)` : `Cost<..., DoubleIntegratorParams>`; host and device `computeStateCost` / `terminalCost`.
 
 ## `DoubleIntegratorRobustCost`
@@ -36,6 +39,9 @@ Reuses `DoubleIntegratorCircleCostParams`. Let $r=\rho$, $r_{in},r_{out}$ the (u
 $$
 d = \frac{|r - (r_{in}+r_{out})/2|}{(r_{out}-r_{in})/2}
 $$
+
+> **In words:** $d$ is how far the car is from the middle of the track, scaled so that $d=0$ is the centreline and $d=1$ is exactly on a track edge.
+
 
 Barrier $b(d)$ (linear interpolation `mppi::math::linInterp`), with knee $d_k$ and knee cost $c_k$:
 
@@ -47,9 +53,15 @@ C & d>1
 \end{cases}
 $$
 
+> **In words:** a penalty that grows smoothly with $d$: linearly up to the knee $d_k$ (cost $c_k$), then linearly again up to the full crash cost $C$ at the edge, and stays at $C$ outside. It gives the optimiser a gradient pointing back toward the track instead of a sudden wall.
+
+
 $$
 c = b(d) + w_v\,(v-v^*)^2 + w_v\,(L-L^*)^2 ,\quad \phi=0
 $$
+
+> **In words:** total step cost is the track barrier plus squared errors in speed $v$ (versus $v^*$) and angular momentum $L$ (versus $L^*$), weighted by $w_v$; squaring makes large deviations hurt disproportionately more. $\phi=0$ means no terminal cost.
+
 
 Note the **squared** velocity/momentum errors (vs. absolute in the circle cost). The host and device implementations differ in the knee:
 

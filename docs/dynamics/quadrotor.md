@@ -44,6 +44,8 @@ $$
 \dot v = \frac{T}{m} R(q)\,e_3 - g\,e_3,
 $$
 
+> **In words:** Position changes at the velocity. Velocity changes by thrust $T/m$ along the rotor axis (body $z$ axis rotated into the world by $R(q)$, $e_3$ being the unit vertical) minus gravity $g$ pulling down.
+
 $$
 \dot q = \tfrac12 \begin{bmatrix}
 -\omega_x q_x - \omega_y q_y - \omega_z q_z\\
@@ -54,11 +56,15 @@ $$
 \dot\omega_i = \frac{u_{\omega,i} - \omega_i}{\tau_i}.
 $$
 
+> **In words:** The first part turns body rotation rates $\omega$ into the rate of change of the attitude quaternion $q=(q_w,q_x,q_y,q_z)$. The second says each actual rate $\omega_i$ lags the commanded rate $u_{\omega,i}$ with time constant $\tau_i$ (smaller $\tau$ = faster response).
+
 Integration (`updateState`, host and device): Euler step from the base class, then
 
 $$
 q_{t+1} \leftarrow \frac{q_{t+1}}{\lVert q_{t+1}\rVert\,\operatorname{sign}(q_w)}
 $$
+
+> **In words:** After each Euler step the quaternion is rescaled to length 1 (so it stays a valid rotation) and its sign is chosen so $q_w\ge 0$, since $q$ and $-q$ describe the same attitude.
 
 (`copysign(1, q_w)` — forces $q_w \ge 0$, i.e. a canonical hemisphere, as well as unit norm).
 

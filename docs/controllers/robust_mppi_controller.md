@@ -75,6 +75,8 @@ W_{:,i}=\begin{cases}\big(1-\tfrac im,\ \tfrac im,\ 0\big)^\top & 0\le i\le m\\[
 \big(0,\ 1-\tfrac{i-m}{m},\ \tfrac{i-m}{m}\big)^\top & m< i\le 2m\end{cases}
 $$
 
+> **In words:** each candidate start state is a blend of three states (old nominal, next nominal, measured). Candidate 0 is the old nominal state; moving the index first slides to the next nominal state, then toward the real measured state, giving a straight-line search path between them.
+
 so candidate $0$ is $x^n_k$, candidate $m$ is $x^n_{k+1}$ and candidate $M-1$ is the measured state $x$ (a piecewise-linear "line search" from the old nominal state, through the next nominal state, to the real state).
 
 **b. Importance-sampler strides.** `importance_sampler_strides_` $=\mathrm{round}([0,s,s]\,W)$, i.e. $s_i=\mathrm{round}\big(s\,(W_{2,i}+W_{3,i})\big)$: how many steps the nominal control sequence is shifted for candidate $i$ (0 for $x^n_k$, $s$ from $x^n_{k+1}$ onwards).
@@ -85,6 +87,8 @@ $$
 S_{ij}=\frac1T\Big[\sum_{t=0}^{T-1}\big(q(x^{ij}_t,v^{ij}_t)+\ell(v^{ij}_t)\big)+\phi(x^{ij}_T)\Big],
 $$
 
+> **In words:** $S_{ij}$ is the average per-step cost of the $j$-th noisy trial started from candidate state $c_i$: task cost $q$ plus noise penalty $\ell$ at every step, plus final cost $\phi$.
+
 where $\ell$ is the sampler's likelihood-ratio control cost. (`candidate_trajectory_costs_`, $MN_s$ entries.)
 
 **d. Free energy (cost-to-go estimate) and selection** (`computeBestIndex`):
@@ -94,9 +98,13 @@ $$
 F_i=-\lambda\log\Big(\frac1{N_s}\sum_{j=1}^{N_s}e^{-(S_{ij}-\rho)/\lambda}\Big)+\rho,
 $$
 
+> **In words:** $\rho$ is the cheapest trial overall. $F_i$ is a soft-minimum of candidate $i$'s trial costs: how costly it is, optimistically, to continue from there (low = easy, $\lambda$ sets how optimistic). Each candidate is tested against $V_{\mathrm{th}}$.
+
 $$
 i^\star=\text{the largest index } i \text{ with } F_i < V_{\mathrm{th}}.
 $$
+
+> **In words:** choose the candidate furthest along the path (closest to the real measured state) whose cost-to-go is still below the threshold $V_{\mathrm{th}}$, so the nominal moves toward reality only as far as it stays good enough.
 
 Because the candidates run from the old nominal state toward the measured state, the largest feasible index is the candidate **closest to the real state** whose cost-to-go is still acceptable. If **no** candidate satisfies $F_i<V_{th}$, `best_index_` keeps its previous value (it is not reset). `getCandidateFreeEnergy()` returns the vector $F_i$ (`candidate_free_energy_`, $M\times1$).
 
@@ -118,10 +126,14 @@ J^{n}_k=\tfrac1T\Big[\sum_t q(x^{n}_t,v^k_t)+\phi(x^n_T)\Big],\qquad
 L^{n}_k=\tfrac1T\sum_t \ell(v^k_t),
 $$
 
+> **In words:** nominal system: $J^n_k$ is the average task cost of sample $k$ following its nominal trajectory $x^n$, and $L^n_k$ is the average noise penalty. These are the nominal system's building blocks.
+
 $$
 J^{r}_k=\tfrac1T\Big[\sum_t \big(q(x_t,u^k_t)+\ell(u^k_t)\big)+\phi(x_T)\Big],\qquad
 J^{fb}_k=\tfrac1T\Big[\sum_t \big(q(x_t,u^k_t)+c_{fb}(u^{fb}_t)\big)+\phi(x_T)\Big],
 $$
+
+> **In words:** real system: $J^r_k$ is the average cost (task plus noise penalty) when the sample is tracked with feedback; $J^{fb}_k$ replaces the noise penalty with the cost $c_{fb}$ of the feedback correction $u^{fb}$, measuring how hard the controller must work to follow the nominal.
 
 with $u^{fb}_t=K_t(x_t-x^n_t)$. The final costs written to `trajectory_costs_d_` are
 
@@ -129,9 +141,13 @@ $$
 S^{\mathrm{real}}_k = J^{r}_k,
 $$
 
+> **In words:** the real system's sample cost is simply its own average cost with feedback.
+
 $$
 S^{\mathrm{nom}}_k=\underbrace{\tfrac12 J^n_k+\tfrac12\max\!\big(\min(J^{fb}_k,\,V_{\mathrm{th}}),\ J^n_k\big)}_{\text{nominal cost blended with tracking cost}}+L^{n}_k .
 $$
+
+> **In words:** the nominal cost is half its own cost plus half the tracking cost, where the tracking cost is capped at $V_{\mathrm{th}}$ and never below $J^n_k$. Nominals that are costly to track are penalised, but only up to the cap, plus the noise penalty $L^n_k$.
 
 So the nominal trajectory is penalised when the real system, tracking it with feedback, would incur a higher cost — but that extra penalty is **capped** at $V_{\mathrm{th}}$ (`value_function_threshold_`), and never reduces the nominal cost below $J^n_k$.
 
@@ -141,6 +157,8 @@ $$
 \rho_s=\min_kS^s_k,\quad w^s_k=\exp\!\big(-\tfrac1\lambda(S^s_k-\rho_s)\big),\quad \eta_s=\sum_kw^s_k,\quad
 \bar u^{s}_t=\frac1{\eta_s}\sum_kw^s_k\,\begin{cases}v^k_t & s=\mathrm{nom}\\ u^k_t & s=\mathrm{real}\end{cases}
 $$
+
+> **In words:** for each system $s$: subtract the best cost $\rho_s$, turn costs into exponentially decaying weights, sum them to $\eta_s$, and take the weight-averaged control. Good samples dominate; the real system averages the feedback-augmented controls $u^k_t$.
 
 $\bar u^{\mathrm{nom}}\to$ `nominal_control_trajectory_` (distribution 0); $\bar u^{\mathrm{real}}\to$ `control_` (distribution 1). After the iterations both are smoothed (Savitzky–Golay with their own histories `nominal_control_history_` / `control_history_`), and `nominal_state_trajectory_` is recomputed from `nominal_state_` under the new nominal control. Free-energy statistics are filled for both systems (`nominal_sys` from index 0, `real_sys` from index 1); visualisation data are copied back (with multiplier 2).
 

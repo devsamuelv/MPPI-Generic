@@ -239,6 +239,8 @@ $$
 u_i \leftarrow \begin{cases} u_{i+s} & i + s \le T-1 \\ (u_{T-1}-u_0^{\mathrm{zero}}) \odot \sigma_{\mathrm{slide}} + u_0^{\mathrm{zero}} & i + s > T-1 \end{cases}
 $$
 
+> **In words:** after applying $s$ steps, the plan is shifted forward by $s$ entries so it starts at the new current time; the $s$ slots freed at the end are filled with the zero control (scale 0) or by repeating the last control (scale 1).
+
 with $s$ = `steps`, $T$ = `getNumTimesteps()`, $u^{\mathrm{zero}}$ = `model_->zero_control_` and $\sigma_{\mathrm{slide}}$ = `params_.slide_control_scale_`. With the default $\sigma=0$ the exposed tail is reset to the zero control; with $\sigma=1$ the last control is held.
 
 `saveControlHistoryHelper(steps, u, history)` keeps the last two applied controls (`control_history_`, a `CONTROL_DIM x 2` matrix, column 1 = most recent): for `steps == 1` it shifts and stores `u.col(0)`; for `steps >= 2` it stores `u.col(steps-2)` and `u.col(steps-1)`; for `steps <= 0` nothing changes.
@@ -251,6 +253,8 @@ $$
 h = \tfrac{1}{35}\,[-3,\; 12,\; 17,\; 12,\; -3],\qquad
 \tilde u_t = \sum_{j=-2}^{2} h_{j+2}\, \bar u_{t+j}
 $$
+
+> **In words:** each control is replaced by a weighted average of itself and its two neighbours on each side (weights $-3,12,17,12,-3$, divided by 35), which removes jitter while preserving the overall trend.
 
 where $\bar u$ is the padded sequence: $\bar u_{-2},\bar u_{-1}$ = the two stored history controls (`control_history_` columns 0 and 1), $\bar u_{0..T-1}=u$, and $\bar u_{T},\bar u_{T+1}=u_{T-1}$ (end value repeated). The filter is applied in place to `u` (`getNumTimesteps()` columns). The filter size is hard-coded (`// TODO generalize to any size filter`). The concrete controllers wrap it as `smoothControlTrajectory()`.
 
@@ -268,6 +272,8 @@ A feedback controller (`fb_controller_`, e.g. DDP/iLQR-based `DDPFeedback`) is *
 $$
 u_t = u^{\mathrm{MPPI}}_t + K_t\,(x_t - x^{\mathrm{nom}}_t)
 $$
+
+> **In words:** the applied control is the planned control plus a correction proportional to how far the actual state $x_t$ has drifted from the planned state $x^{\mathrm{nom}}_t$; $K_t$ is the feedback gain that pulls the system back on track.
 
 | Method | Description |
 |---|---|
@@ -288,9 +294,13 @@ F = -\lambda \log \bar w + \rho,\qquad
 \mathrm{Var}[F] = \lambda\Big(\tfrac1K\sum_k w_k^2 - \bar w^2\Big),
 $$
 
+> **In words:** $\bar w$ is the average sample weight; $F$ is the estimated cost-to-go (the soft-minimum of sample costs, lower = better plan); $\mathrm{Var}[F]$ is how much that estimate varies between samples.
+
 $$
 \gamma = \frac{\mathrm{Var}[F]}{\bar w\sqrt K},\qquad F_{\mathrm{mod}}=\lambda\left(\gamma + \tfrac12\gamma^2\right).
 $$
+
+> **In words:** $\gamma$ is the estimate's relative uncertainty (spread compared with the mean weight, shrinking as more samples $K$ are used), and $F_{\mathrm{mod}}$ turns it into a single scale-aware uncertainty score, so larger means a less trustworthy estimate.
 
 These map to `freeEnergyMean` $=F$, `freeEnergyVariance` $=\mathrm{Var}[F]$, `freeEnergyModifiedVariance` $=F_{\mathrm{mod}}$. `normalizerPercent` $=\eta/K$ with $\eta=\sum_k w_k$; `increase` $=\rho_{\text{now}}-\rho_{\text{prev}}$.
 

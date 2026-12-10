@@ -33,13 +33,19 @@ World point $p_w$, texture origin $o$, rotation rows $R_i=$ `rotations[i]`, reso
 
 $$p_m = R\,(p_w - o),\qquad (p_m)_i = R_i\cdot(p_w-o)\quad\text{(`worldPoseToMapPose`)}$$
 
+> **In words:** World to map: subtract the map origin $o$ (so the map corner is at zero), then rotate with $R$ so the map's axes line up with the grid. The result $p_m$ is in metres on the map.
+
 $$u = \frac{(p_m)_x}{r_x\,w},\quad v=\frac{(p_m)_y}{r_y\,h},\quad s=\frac{(p_m)_z}{r_z\,d}\ \ (d\neq0;\ \text{else } s=(p_m)_z/r_z)\quad\text{(`mapPoseToTexCoord`)}$$
+
+> **In words:** Map to texture: divide metres by metres-per-texel to get texels, then by the map size, so the whole map spans 0 to 1 in $(u,v,s)$. Example: 5 m along a 10 m wide map gives $u=0.5$.
 
 so $(u,v,s)\in[0,1]^3$ spans the map and are the normalized coordinates passed to `tex2D/tex3D`. Texel *centers* are at $(k+\tfrac12)/w$.
 
 Body offsets (e.g. sensor point on a vehicle) use `mppi::math::bodyOffsetToWorldPoseEuler` (`math_utils.h`):
 
 $$p_w = R_{\text{NWU}}(\text{roll},\text{pitch},\text{yaw})\,\text{offset} + \text{body\_pose}$$
+
+> **In words:** A point fixed on the vehicle (offset) is rotated by the vehicle's roll, pitch and yaw and shifted by its position to get its world position, e.g. a wheel contact point.
 
 where `rotation = (roll, pitch, yaw)` as a `float3` and $R_\text{NWU}$ = `Euler2DCM_NWU`.
 

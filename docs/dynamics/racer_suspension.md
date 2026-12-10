@@ -80,6 +80,8 @@ $$
 a = c_t\,u_{th} - \operatorname{copysign}(c_b\,u_{br},\, v_x) - c_v\,v_x + c_0,\qquad F_{prop} = m\,a
 $$
 
+> **In words:** Forward acceleration $a$ is throttle ($c_t u_{th}$) minus braking (opposing the current motion, $c_b u_{br}$) minus linear drag ($c_v v_x$) plus a constant offset; multiplying by mass $m$ gives the propulsion force. $v_x$ is forward speed.
+
 (`c_t, c_b, c_v, c_0` of the params; `acc`, `propulsion_force` in code.)
 
 **Per wheel $i\in\{FL,FR,RL,RR\}$:**
@@ -95,6 +97,8 @@ l_i = p^{w,I}_{i,z} - h_i,\qquad
 \dot l_i = \dot p^{w,I}_{i,z} - \dot h_i
 $$
 
+> **In words:** Per wheel: $l_i$ is how far the wheel sits above ground (spring compression), $\dot p^{w,I}_i$ is the wheel-point velocity from body motion plus rotation, and $\dot h_i$, $\dot l_i$ are how fast the ground height and compression change (for sloped ground).
+
 4. Spring force (cannot pull): $f_n^i = \max\!\big(0,\; -k_s^i (l_i - l_0^i) - c_s^i\,\dot l_i\big)$.
 5. Steering of the front wheels (Ackermann): with $\tan\delta$ from the state,
 
@@ -104,12 +108,16 @@ $$
 \delta_{RL}=\delta_{RR}=0.
 $$
 
+> **In words:** Ackermann steering: the inner and outer front wheels turn by slightly different angles ($L$ wheelbase, $w$ track width) so both roll around the same turn centre. Rear wheels do not steer.
+
 6. Contact frame: $n^B = R^\top n$, wheel direction $d = (\cos\delta_i,\sin\delta_i,0)$, $s = \operatorname{normalize}(n^B\times d)$, $t = s\times n^B$, $R_{C\to B} = [t\;s\;n^B]$. Contact velocity $\dot p^{c,B} = R^\top(\dot p^{w,I}_x,\dot p^{w,I}_y,\dot h_i)$, $v_t = t\cdot\dot p^{c,B}$, $v_s = s\cdot\dot p^{c,B}$.
 7. Friction forces (Stribeck, `stribeck_friction(v, mu_s, v_slip, &dmu/dv)`):
 
 $$
 \mu_s = \operatorname{clamp}\!\Big(\mu\,\frac{v_s}{v_{slip}},\,-\mu,\,\mu\Big),\qquad f_s = -\mu_s f_n,\qquad f_t = \operatorname{clamp}\!\Big(\frac{F_{prop}}{4},\,-\mu f_n,\,\mu f_n\Big)
 $$
+
+> **In words:** Sideways friction is proportional to sideways slip speed $v_s$ until it saturates at the friction coefficient $\mu$ (Stribeck), then scaled by the wheel's normal load $f_n$. The forward force is a quarter of the propulsion, limited by what grip $\mu f_n$ allows.
 
 8. Force and torque: $F^B_i = R_{C\to B}(f_t, f_s, f_n)^\top$, contact point in body frame $c_i = R^\top(p^c_I - p)$ with $p^c_I = (p^{w,I}_{i,x}, p^{w,I}_{i,y}, h_i)$; accumulate $F^B = \sum F^B_i$, $\tau^B = \sum c_i\times F^B_i$.
 
@@ -121,15 +129,21 @@ $$
 \dot q = \tfrac12\, q\otimes(0,\omega),
 $$
 
+> **In words:** Newton's laws for the whole car: position changes at velocity; acceleration is the summed wheel forces (rotated to world) over mass plus gravity; the quaternion $q$ evolves with the body rotation rate $\omega$.
+
 $$
 \dot\omega = J^{-1}\big(J\omega\times\omega + \tau^B\big),\qquad J=\operatorname{diag}(J_{xx},J_{yy},J_{zz}).
 $$
+
+> **In words:** Euler's rotation equation: the spin rate $\omega$ changes due to the wheel-force torques $\tau^B$ and the gyroscopic term $J\omega\times\omega$, divided by the inertia $J$ (resistance to rotation about each axis).
 
 **Steering actuator.**
 
 $$
 \dot\delta = k_s\Big(\frac{u_s}{c_u} - \delta\Big),
 $$
+
+> **In words:** The steering angle $\delta$ moves toward the commanded angle $u_s/c_u$ at a rate set by the gain $k_s$ (a first-order lag: it never jumps instantly).
 
 with $k_s$ = `steering_constant`, $c_u$ = `steer_command_angle_scale` (there is **no** clamp on $\delta$ or $\dot\delta$).
 

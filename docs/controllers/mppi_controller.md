@@ -28,6 +28,8 @@ $$
 S_k=\phi(x^k_T)+\sum_{t=0}^{T-1}\Big[q(x^k_t,v^k_t)+\tfrac{\lambda(1-\alpha)}{2}\sum_j \frac{\kappa_j\,u_{t,j}\,(u_{t,j}-2v^k_{t,j})}{\sigma_j^2}\Big]
 $$
 
+> **In words:** the cost of rollout $k$ is its final-state cost $\phi$, plus at every step the task cost $q$ and a penalty for how unlikely the injected noise was (the $\kappa_j/\sigma_j^2$ term). Bad outcomes and extreme noise both raise $S_k$.
+
 (the bracketed second term is the sampler's *likelihood-ratio* control cost `computeLikelihoodRatioCost`; $\kappa_j$ = `control_cost_coeff`, $\sigma_j$ = `std_dev`; the mean $u_t$ is replaced by 0 for the "pure noise" trajectories). `q` = `computeRunningCost`, $\phi$ = `terminalCost`. The kernel result is divided by the horizon length in the controller's kernels (see [../core/README.md](../core/README.md)).
 
 3. **Baseline and weights** (host):
@@ -36,6 +38,8 @@ $$
 \rho=\min_k S_k,\qquad w_k=\exp\!\Big(-\tfrac1\lambda\,(S_k-\rho)\Big),\qquad \eta=\sum_{k=1}^K w_k
 $$
 
+> **In words:** $\rho$ is the best rollout cost; each weight $w_k$ decays exponentially with how much worse its rollout is than the best (e.g. $2\lambda$ worse gives about 0.14); $\eta$ is the sum of weights, used to normalise.
+
 (`computeBaselineCost`, `launchNormExpKernel(..., 1/lambda, baseline)`, `computeNormalizer`).
 
 4. **Update.** The sampler's weighted reduction computes the new nominal sequence
@@ -43,6 +47,8 @@ $$
 $$
 u_t^{\text{new}}=\frac1\eta\sum_{k=1}^K w_k\,v^k_t
 $$
+
+> **In words:** the new control at each step is the weighted average of all sampled controls, so rollouts that did well pull the plan toward them and poor rollouts barely contribute.
 
 (`sampler_->updateDistributionParamsFromDevice(trajectory_costs_d_, normalizer, 0)` followed by `setHostOptimalControlSequence(control_.data(), 0, true)`). Since $\sum_k w_k/\eta=1$ this is the same as $u_t+\sum_k \frac{w_k}{\eta}\epsilon^k_t$.
 5. Repeat steps 1–4 `getNumIters()` times (the new `control_` is re-uploaded as mean each iteration).

@@ -23,6 +23,8 @@ p_{f} = \begin{bmatrix}x + 0.5\cos\psi\\ y+0.5\sin\psi\end{bmatrix},\qquad
 p_{b} = \begin{bmatrix}x - 0.5\cos\psi\\ y-0.5\sin\psi\end{bmatrix}
 $$
 
+> **In words:** the front and back probe points sit 0.5 m ahead of and behind the car's reference point along its heading $\psi$, so the cost checks the track under both ends of the car, not just its centre.
+
 (device uses `__cosf/__sinf`).
 
 ## Costmap texture
@@ -42,6 +44,8 @@ $$
 \begin{bmatrix}u\\v\\w\end{bmatrix} = \begin{bmatrix}r_{c1}&r_{c2}&\mathrm{trs}\end{bmatrix}\begin{bmatrix}x\\y\\1\end{bmatrix},
 \qquad (u',v')=(u/w,\; v/w)
 $$
+
+> **In words:** converts a world position $(x,y)$ into normalised map coordinates $(u',v')$ between 0 and 1 (a scale-and-shift, then a divide by $w$), so the cost can look up the right texture cell.
 
 with `params_.r_c1`, `r_c2`, `trs` (`float3`). `loadTrackData` sets $R=\mathrm{diag}(1/(x_{max}-x_{min}),\,1/(y_{max}-y_{min}),\,1)$ and $\mathrm{trs}=(-x_{min}/(x_{max}-x_{min}),\,-y_{min}/(y_{max}-y_{min}),\,1)$, so $(u',v')\in[0,1]^2$ are normalised texture coordinates. The texture uses clamp addressing, **point** filtering, `normalizedCoords=1` (so outside the map the border texel repeats). Host-side `queryTextureTransformed` mimics this using `track_costs_` (nearest cell: `round(u'*width - 0.5)` clamped).
 
@@ -66,6 +70,8 @@ Order of use: construct, `GPUSetup()`, `loadTrackData(path)` (needs `cost_d_` to
 | `control_cost_coeff[0..1]` | float | `0, 0` (steering, throttle) | feedback cost only |
 | `discount` | float | `1.0` | $\gamma_d$ |
 
+Meaning of the symbols: $v^*$ target speed, $w_s$ speed-error weight, $w_t$ and $\epsilon_t$ weight on, and tolerated amount of, distance from the track centre, $\beta_{max}$ and $w_\beta$ allowed sideways slip angle and its weight, $C$ the crash penalty, $m_{th}$ the map value at which the car counts as off the track, $\gamma_d$ the per-step discount on the crash penalty.
+
 ## `ARStandardCost` math (device `computeStateCost`)
 
 Evaluation order matters because the terms read/write `crash_status` $z\in\{0,1\}$:
@@ -74,18 +80,26 @@ Evaluation order matters because the terms read/write `crash_status` $z\in\{0,1\
 $$
 c_{track} = \begin{cases}0 & \bar m<\epsilon_t\\ w_t\,\bar m & \text{otherwise}\end{cases},\quad \bar m=\tfrac12(|m_f|+|m_b|)
 $$
-and if $m_f\ge m_{th}$ or $m_b\ge m_{th}$ then $z\leftarrow 1$.
-2. **Speed** (`getSpeedCost`): $c_{speed} = w_s\,(s_4-v^*)^2$ (L1 $|\cdot|$ if protected member `l1_cost_` is true; it has no setter and defaults to `false`).
+
+> **In words:** $\bar m$ is the average map value under the front and back points (0 = on the track, larger = nearer the edge). Within the slop $\epsilon_t$ the car pays nothing; beyond it the penalty grows linearly with $\bar m$.
+
+and if $m_f\ge m_{th}$ or $m_b\ge m_{th}$ then $z\leftarrow 1$ (the car is at or over the track boundary, so it is flagged as crashed).
+2. **Speed** (`getSpeedCost`): $c_{speed} = w_s\,(s_4-v^*)^2$ penalises driving faster or slower than the target speed $v^*$ (L1 $|\cdot|$ if protected member `l1_cost_` is true; it has no setter and defaults to `false`).
 3. **Stabilising** (`getStabilizingCost`): if $|s_4|>0.001$: slip $\beta=-\arctan(s_5/|s_4|)$,
 $$
 c_{stab}=w_\beta\beta^2 + C\cdot\mathbb 1[|\beta|>\beta_{max}]
 $$
+
+> **In words:** the slip angle $\beta$ is how far the car's velocity points away from its heading (sideways sliding). The cost penalises slip quadratically, plus a big extra penalty $C$ if the slip exceeds the limit $\beta_{max}$.
+
 and if $|s_3|>\pi/2$ (rolled over) then $z\leftarrow1$.
-4. **Crash** (`getCrashCost`), using the updated $z$: $c_{crash} = \gamma_d^{\,t}\,C\,z$. Because $z$ persists, once set every later step in that rollout pays $C\gamma_d^t$.
+4. **Crash** (`getCrashCost`), using the updated $z$: $c_{crash} = \gamma_d^{\,t}\,C\,z$ is a large fixed penalty once the car has crashed, shrunk by the discount $\gamma_d^t$ for later steps. Because $z$ persists, once set every later step in that rollout pays $C\gamma_d^t$.
 
 $$
 c = \min\!\big(c_{speed}+c_{crash}+c_{track}+c_{stab},\; 10^{16}\big),\qquad c=10^{16}\text{ if NaN}
 $$
+
+> **In words:** the total cost of one step is the sum of the speed, crash, track and slip penalties, capped at $10^{16}$; a NaN is replaced by the cap so a broken rollout is simply treated as very bad.
 
 (`MAX_COST_VALUE = 1e16`). $\phi\equiv0$ (`terminalCost` host and device). Only the **device** `computeStateCost` is defined; the host `computeStateCost` falls back to the base class (throws). The helper terms are `__host__ __device__` and can be called on the CPU (`getTrackCost` then reads `track_costs_`).
 
@@ -115,6 +129,9 @@ c_{stab}= w_\beta\,\beta + \begin{cases}
 \dfrac{\min(1,\beta/\beta_{max})-0.75}{0.25}\,C & \beta\ge 0.75\,\beta_{max}\\[4pt]
 0&\text{else}\end{cases}
 $$
+
+> **In words:** penalises sideways sliding linearly with the slip angle $\beta$ (absolute value). Above 75 % of the limit $\beta_{max}$ an extra penalty ramps from 0 up to $C$ at the limit, so the cost rises gradually rather than jumping.
+
 and the penalty is replaced by $C$ if $|s_3|\ge\pi/2$. (Linear, not squared, slip term; the ramp starts at 75 % of the max angle.)
 
 **Costmap cost:** with $m(p_f)$ and $m(p_b)$ the sampled `float4`s,
@@ -122,14 +139,23 @@ $$
 g=\min\big(1,\max(m_x(p_f),m_x(p_b))\big);\quad
 c_{con}=\begin{cases}\dfrac{g-m_{th}}{1-m_{th}}\,C & g\ge m_{th}\\0&\text{else}\end{cases}
 $$
+
+> **In words:** $g$ is the worst (largest) boundary value under the two probe points, capped at 1. Below the threshold $m_{th}$ there is no penalty; above it the penalty ramps from 0 to the crash value $C$ as $g$ goes from $m_{th}$ to 1.
+
 $$
 c_{track}= \begin{cases}w_t\,m_y(p_f)& m_y(p_f)>\epsilon_t\\0&\text{else}\end{cases}
 \qquad
 c_{speed}= w_s\,\big|s_4 - v_{ref}\big|,\; v_{ref}=\begin{cases}m_z(p_f)& v^*=-1\\ v^*&\text{else}\end{cases}
 $$
+
+> **In words:** $c_{track}$ charges $w_t$ times the map's positioning cost $m_y$ at the front point (ignored below the slop $\epsilon_t$). $c_{speed}$ penalises the absolute speed error against a reference speed, taken from the map when $v^*=-1$, else from $v^*$.
+
 $$
 c_{head}= w_h\,\big|\sin\psi + m_w(p_f)\big|
 $$
+
+> **In words:** the heading term $c_{head}$ penalises, with weight $w_h$, the mismatch between the car's heading (through $\sin\psi$) and a desired heading value $m_w$ stored in the map at the front point.
+
 Total $c=\min(c_{stab}+c_{con}+c_{track}+c_{speed}+c_{head},10^{16})$ (NaN $\to10^{16}$). Only the front point is used for track/speed/heading channels; both points for the constraint. Note `desired_speed == -1` is tested by exact equality.
 
 Quirks: `ARRobustCostImpl::getCostFunctionName()` lacks `const`/`override`, so it does not override the base virtual (the standard name is returned). The robust class sets `crash_status` never, so controllers that read crash status see no crashes.

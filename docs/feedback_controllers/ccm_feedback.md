@@ -39,7 +39,15 @@ Requires `DYN_T::dfdx`, `dfdu`, `state_array`, `control_array`, `B(x)` and `comp
 Feedback law (min-norm contraction condition with rate $\lambda=$`lambda_`$=1$):
 
 $$\delta x=x-x_{nom},\quad E=\delta x^\top M\,\delta x,\quad \text{lhs}=2B(x)^\top M\,\delta x$$
+
+> **In words:** $\delta x$ is the tracking error; $E$ is its "energy", a squared distance measured with the contraction metric $M$; lhs is how strongly the control $u$ can push $E$ up or down.
+
 $$\text{rhs}=-2\lambda E-2\,\delta x^\top M\big(f(x)-f(x_{nom})+(B(x)-B(x_{nom}))u_{nom}\big)$$
+
+> **In words:** rhs is the control effort needed so that $E$ shrinks at least at rate $2\lambda$ (contraction): it is the required shrink rate, corrected for how the actual and nominal dynamics already differ.
+
 $$u_{fb}=\begin{cases}0 & \text{rhs}>0\ \text{or}\ \|\text{lhs}\|=0\\[2pt] \dfrac{\text{rhs}}{\|\text{lhs}\|^2}\,\text{lhs} & \text{otherwise.}\end{cases}$$
+
+> **In words:** the smallest correction $u_{fb}$ satisfying lhs$\cdot u_{fb}\le$ rhs. If the error already contracts fast enough (rhs $>0$) or the control cannot affect it (lhs $=0$), apply nothing; otherwise apply the minimum-norm push along lhs.
 
 Code variable `normalize_lhs` $=\|\text{lhs}\|^2$. Note `f(x)` is evaluated with zero control by default, and the `B(x)-B(x_nom)` term accounts for control-dependent dynamics.

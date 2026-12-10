@@ -21,6 +21,8 @@ Namespaces `mppi::p1` (one index) and `mppi::p2` (two indices).
 
 $$ i = p_{index},\; p_{index}+p_{step},\; p_{index}+2p_{step},\dots < N $$
 
+> **In words:** each parallel thread starts at its own index and jumps ahead by the total number of parallel workers, so together the threads cover all $N$ items exactly once.
+
 ```cpp
 int idx, step;
 mppi::p1::getParallel1DIndex<mppi::p1::Parallel1Dir::THREAD_Y>(idx, step);

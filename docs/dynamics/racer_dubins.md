@@ -115,6 +115,8 @@ $$
 k(v_x) = \mathbb{1}\big[0.2 < \lvert v_x\rvert \le 3\big] + 2\cdot\mathbb{1}\big[\lvert v_x\rvert > 3\big], \qquad k\in\{0,1,2\},
 $$
 
+> **In words:** Picks a speed bracket: 0 for crawling ($\le 0.2$ m/s), 1 for moderate speeds (up to 3 m/s), 2 for fast driving. Each bracket has its own throttle, brake and drag gains, since real vehicles respond differently at different speeds.
+
 and indexes `c_t[k]`, `c_b[k]`, `c_v[k]` (and `Q_x_v[k]`) with it. The `0.2` constant is the local variable `linear_brake_slope`.
 
 ## 3. `RacerDubins` (kinematic base)
@@ -133,24 +135,32 @@ and indexes `c_t[k]`, `c_b[k]`, `c_v[k]` (and `Q_x_v[k]`) with it. The `0.2` con
 
 ### 3.2 Equations of motion
 
-With $u_t$ = `control[THROTTLE_BRAKE]`, $u_s$ = `control[STEER_CMD]`, $e = [u_t<0](-u_t) - b$:
+With $u_t$ = `control[THROTTLE_BRAKE]`, $u_s$ = `control[STEER_CMD]`, $e = [u_t<0](-u_t) - b$ (the gap between the brake demanded by the pedal and the current brake state):
 
 $$
 \dot b = \operatorname{clamp}\!\big(k_b^{\pm}\, e,\; -\texttt{max\_brake\_rate\_neg},\; \texttt{max\_brake\_rate\_pos}\big)
 $$
 
+> **In words:** The brake actuator lags the pedal: the brake state $b$ chases the commanded brake $-u_t$ at a rate proportional to the gap $e$ (gain $k_b^{\pm}$), with the rate capped so it cannot jump instantly.
+
 $$
 \dot v = [u_t \ge 0]\, c_{t,0}\, u_t\, g_s + c_{b,0}\, b\,\big(-\operatorname{sgn}(v)\big) - c_{v,0}\, v + c_0
 $$
+
+> **In words:** Acceleration (rate of change of speed $v$) is throttle thrust, plus brake deceleration opposing the motion direction, minus linear drag, plus a constant offset $c_0$. $[\cdot]$ is 1 if true, else 0.
 
 $$
 \dot\psi = \frac{v}{L}\tan\!\left(\frac{\sigma}{s}\right),\quad
 \dot x = v\cos\psi,\quad \dot y = v\sin\psi
 $$
 
+> **In words:** Bicycle-model kinematics: the heading $\psi$ turns faster with speed and with the front wheel angle $\delta=\sigma/s$ (shaft angle over steering ratio), and shrinks for a longer wheelbase $L$. The car moves along its heading: $\dot x=v\cos\psi$, $\dot y=v\sin\psi$.
+
 $$
 \dot\sigma = \operatorname{clamp}\big(k_s (c_u u_s - \sigma),\; -\dot\sigma_{\max},\; \dot\sigma_{\max}\big)
 $$
+
+> **In words:** Steering is a first-order lag: the shaft angle $\sigma$ moves toward the target $c_u u_s$ (command times scale) at a speed proportional to the remaining error, limited to $\pm\dot\sigma_{\max}$.
 
 | Symbol | Member |
 |---|---|
@@ -189,9 +199,13 @@ $$
 \theta = \tfrac12\Big[\arcsin\tfrac{\operatorname{clip}(h_{RL}-h_{FL})}{2.981} + \arcsin\tfrac{\operatorname{clip}(h_{RR}-h_{FR})}{2.981}\Big]
 $$
 
+> **In words:** Roll $\phi$ (sideways tilt) comes from the left/right height differences of the four wheel contact points divided by the track width ($2\cdot0.737$ m); pitch $\theta$ (nose up/down) comes from rear-minus-front height differences over the wheelbase (2.981 m). Left and right (or front and rear) estimates are averaged.
+
 $$
 z = \tfrac12 (h_{RL}+h_{RR})
 $$
+
+> **In words:** The reported body height is the mean ground height under the two rear wheels.
 
 The roll difference is clipped to $\pm1.472$ and the pitch difference to $\pm2.98$. If a result is non-finite or $\lvert\cdot\rvert>\pi$, roll/pitch are set to $2\pi$ (an identity-rotation sentinel) and a non-finite $z$ to `0`. If `tex_helper->checkTextureUse(0)` is false, roll = pitch = height = 0. The height is written to `output[E_INDEX(OUTPUT_T, BASELINK_POS_I_Z)]`; roll and pitch are returned through the references (callers store them into the next state).
 
@@ -236,14 +250,20 @@ $$
 T = c_{t,k}\,u_t,\;\; B = -c_{b,k}\,b_c\operatorname{sgn}(v)
 $$
 
+> **In words:** While moving ($|v|>0.2$), thrust $T$ is the throttle times its gain, and braking $B$ is the (limited) brake state times its gain, always pushing against the direction of travel.
+
 $$
 \text{if } \lvert v\rvert\le0.2:\;
 T = c_{t,k}\max(u_t - u_{\min}, 0),\;\; B = -c_{b,k}\,b_c\, v
 $$
 
+> **In words:** At near-standstill, throttle below the dead-zone $u_{\min}$ does nothing, and braking acts as a damper proportional to $v$ instead, avoiding chatter around zero speed.
+
 $$
 \dot v = \operatorname{clamp}\!\big([u_t\ge0]\,g_s\,T + B - c_{v,k} v + c_0,\; \pm a_{\max}\big) \;-\; g\sin\theta \quad(\text{only if } \lvert\theta\rvert<\pi/2)
 $$
+
+> **In words:** Net acceleration is thrust plus brake minus drag plus offset, clamped to $\pm a_{\max}$, then corrected for slope: driving uphill ($\theta>0$) slows the car by $|g|\sin\theta$.
 
 where $u_{\min}$ = `low_min_throttle`, $a_{\max}$ = `clamp_ax`, $g$ = `gravity` (negative, so the code `state_der[VEL_X] -= gravity * sin(pitch)` adds $\lvert g\rvert\sin\theta$). Yaw rate and position kinematics are identical to §3.2 (`tanf` on host; `__tanf` of `normalizeAngle(σ/s)` and `__sinf/__cosf` of the normalised yaw on the device). Brake delay: `computeParametricDelayDeriv` (asymmetric gains); steering: `computeParametricSteerDeriv` (first order, §3.2).
 
@@ -270,6 +290,8 @@ $$
 \Sigma_{k+1} = (I + A\,\Delta t)\,\Sigma_k\,(I + A\,\Delta t)^{\top} + Q\,\Delta t,
 $$
 
+> **In words:** The $4\times4$ uncertainty matrix $\Sigma$ (spread of the errors in $v,\psi,x,y$) is pushed one step forward: $A$ describes how existing errors grow or shrink, and $Q$ adds fresh process noise each step.
+
 with `A` computed by `computeUncertaintyJacobian` (closed-loop Jacobian of the error dynamics with feedback gains) and `Q` by `computeQ`. Results are written back to the next state by `uncertaintyMatrixToState`, and to the output by `uncertaintyMatrixToOutput`. Entries (with $\delta=\sigma/s$, $c_\psi=\cos\psi$, $s_\psi=\sin\psi$, rows/columns ordered $v,\psi,x,y$):
 
 $$
@@ -281,20 +303,28 @@ s_\psi & c_\psi v & 0 & 0
 \end{bmatrix}
 $$
 
-Here $K_v,K_x,K_y,K_\psi$ = `K_vel_x`, `K_x`, `K_y`, `K_yaw`. The diagonal-heavy process-noise matrix `Q` is
+> **In words:** $A$ is the linearised error dynamics, row by row for $v,\psi,x,y$. Speed error decays through drag, brake and feedback gain; yaw error depends on speed and steering angle; position errors are driven by yaw error (via $v\sin\psi$, $v\cos\psi$) and the speed error.
+
+Here $K_v,K_x,K_y,K_\psi$ = `K_vel_x`, `K_x`, `K_y`, `K_yaw` (feedback gains that model a tracking controller pulling errors back, so uncertainty does not grow without bound). The diagonal-heavy process-noise matrix `Q` is
 
 $$
 Q_{vv} = Q_{acc}\lvert\dot v\rvert + Q_{v,k}\lvert v\rvert,\qquad
 Q_{\psi\psi} = \lvert v\rvert\big(Q_{\omega s}\lvert\delta\rvert + Q_{\omega v}\big),
 $$
 
+> **In words:** $Q$ is fresh noise per step. Speed noise grows with acceleration magnitude and speed; yaw noise grows with speed and steering angle (all gains are tunable parameters).
+
 $$
 Q_{xx} = Q_{11}\sin^2\psi,\quad Q_{yy}=Q_{11}\cos^2\psi,\quad Q_{xy}=Q_{yx}=-Q_{11}\sin\psi\cos\psi,
 $$
 
+> **In words:** The lateral noise $Q_{11}$ is spread into $x,y$ by rotating it with the heading: noise acts sideways to the direction of travel, so it projects onto $x$ with $\sin\psi$ and onto $y$ with $\cos\psi$.
+
 $$
 Q_{11} = \Big\lvert Q_{y}\,\lvert a_y\rvert\,\max(\lvert v\rvert - 2, 0)\Big\rvert,\qquad a_y = v^2\tan\delta / L + g\sin\phi.
 $$
+
+> **In words:** Sideways noise grows with the lateral acceleration $a_y$ (centripetal term $v^2\tan\delta/L$ plus gravity on a banked slope) and with speed beyond 2 m/s; slow driving adds none.
 
 (symbols: $Q_{acc}$=`Q_x_acc`, $Q_{v,k}$=`Q_x_v[k]`, $Q_{\omega s}$=`Q_omega_steering`, $Q_{\omega v}$=`Q_omega_v`, $Q_y$=`Q_y_f`, $\phi$=`state[ROLL]`; `state_der[VEL_X]` is used for $\dot v$.) All other entries are zero.
 
@@ -370,10 +400,14 @@ a_p = k_s\,(c_u u_s - \sigma),\qquad
 \dot\omega_{p} = \operatorname{clamp}\!\big((a_p - \omega_\sigma)\,k_a - \omega_\sigma\,k_d,\;\pm\dot\sigma_{\max}\big)
 $$
 
+> **In words:** Parametric steering: $a_p$ is the first-order target rate (as in §3.2). The shaft rate $\omega_\sigma$ is then pulled toward it with gain $k_a$ and damped by $k_d$, giving a second-order response (acceleration $\dot\omega_p$, clamped).
+
 $$
 x_{nn} = \big[0.2\,\sigma,\;\; 0.2\,\omega_\sigma,\;\; u_s,\;\; 0.2\,\dot\omega_p\big],\qquad
 \dot\omega_\sigma = \dot\omega_p + 5\,\mathrm{LSTM}(x_{nn})_0,\qquad \dot\sigma = \omega_\sigma
 $$
+
+> **In words:** The LSTM sees scaled steering angle, rate, command and parametric acceleration, and adds a learned correction (scaled by 5) to the parametric steering acceleration; the angle then follows the rate: $\dot\sigma=\omega_\sigma$.
 
 ($k_a$=`steer_accel_constant`, $k_d$=`steer_accel_drag_constant`.) Implemented by `computeLSTMSteering` (host: `lstm_lstm_helper_->forward(input, output)`; device: input written to `network_d_->getInputLocation(...)`, then `network_d_->forward(...)`). The LSTM carries a hidden/cell state across calls, i.e. it is **stateful along the rollout**; `initializeDynamics` resets it.
 
@@ -458,6 +492,8 @@ F_i &= -k\,(z_i - h_i) - c\,(\dot z_i - \dot h_i),\\
 \end{aligned}
 $$
 
+> **In words:** Each wheel is a spring-damper. $z_i$ and $\dot z_i$ are the wheel's height and vertical speed from body heave and tilt; $h_i$ is ground height; the force $F_i$ pushes back in proportion to compression ($k$) and compression speed ($c$). Summed forces drive heave, roll and pitch accelerations ($m$, $I_{xx}$, $I_{yy}$).
+
 with $\dot\phi$, $\dot\theta$, $\dot z_{cg}$ coming from the state (`ROLL_RATE`, `PITCH_RATE`, `CG_VEL_I_Z`). The wheel heading is $\psi_i=\psi$ (rear) or $\psi + \sigma/(-9.1)$ (front; see the bug note below). Output force components:
 
 $$
@@ -465,6 +501,8 @@ F^{up}_i = F_i,\quad
 F^{fwd}_i = \frac{F_i}{n_z}\big(n_x\cos\psi_i + n_y\sin\psi_i - n_z\theta\big),\quad
 F^{side}_i = \frac{F_i}{n_z}\big(-n_x\sin\psi_i + n_y\cos\psi_i + n_z\phi\big)
 $$
+
+> **In words:** Splits each wheel force into reported parts: vertical (up), along the heading (forward) and sideways, accounting for the ground-normal tilt $(n_x,n_y,n_z)$ and body roll/pitch. Costs use their maxima to penalise hard impacts.
 
 and `WHEEL_FORCE_UP_MAX = max_i F^up_i`, `WHEEL_FORCE_FWD_MAX = max_i |F^fwd_i|`, `WHEEL_FORCE_SIDE_MAX = max_i |F^side_i|`. The up force deliberately excludes the static weight offset (commented `+ mass * 9.81/4`), so it is a *deviation from static equilibrium*.
 
@@ -501,6 +539,8 @@ v_z^I = V_Z\cos\theta - V_X\sin\theta,\qquad
 \dot z_{cg} = v_z^I - \Omega_Y\, c_{g,x},\qquad
 z_{cg} = \big(\text{bodyOffsetToWorldPoseEuler}(c_g,\,(x,y,Z),\,(\phi,\theta,\psi))\big)_z
 $$
+
+> **In words:** Converts measured body-frame velocity and rates into the model state: vertical world velocity $v_z^I$ of the origin, then of the centre of gravity (correcting for pitch rate times the CG offset), and the CG height $z_{cg}$ from the pose.
 
 `ROLL_RATE = OMEGA_X`, `PITCH_RATE = OMEGA_Y`; diagonal uncertainty states are floored to `1e-6`.
 
@@ -551,6 +591,8 @@ $$
 \dot b = \operatorname{clamp}\!\Big([e>0]\,(p_0 e + p_1 e\lvert e\rvert) + [e<0]\,(n_0 e + n_1 e\lvert e\rvert),\;-\texttt{max\_brake\_rate\_neg},\;\texttt{max\_brake\_rate\_pos}\Big)
 $$
 
+> **In words:** Brake lag as in §3.2, but the response is quadratic in the gap $e$ (stronger for big commands), with separate coefficients for pressing ($p$) and releasing ($n$); the result is clamped to the maximum brake rates.
+
 ($p$ = `pos_quad_brake_c`, $n$ = `neg_quad_brake_c`; the third coefficient is unused by the step.) The rest of the longitudinal model is §4.3.
 
 ### 7.5 Mean-compensation LSTM
@@ -571,27 +613,37 @@ Only when `gear_sign == 1`. Input (11 values; host builds a `VectorXf`, device w
 | 9 | $\dot v$ (parametric) |
 | 10 | $\dot\psi$ (parametric) |
 
+The network sees the vehicle's current speed, yaw rate, actuator states and commands, the terrain pitch, and the physics model's own predicted accelerations, and learns the residual error of that prediction.
+
 and
 
 $$
 \dot v \mathrel{+}= \mathrm{LSTM}_{mean}(\cdot)_0,\qquad \dot\psi \mathrel{+}= \mathrm{LSTM}_{mean}(\cdot)_1,\qquad \texttt{OMEGA\_Z}_{k+1} = \dot\psi.
 $$
 
+> **In words:** A learned network corrects the physics: its two outputs are added to the predicted acceleration and yaw rate, capturing effects the parametric model misses. The corrected yaw rate is also stored as the next yaw-rate state.
+
 ### 7.6 Uncertainty LSTM and `computeQ`
 
-Inputs (12 values): rows 0–7 as above, 8 = $\sin(\text{STATIC\_ROLL})$, 9 = $\sin(\text{STATIC\_PITCH})$, 10 = $\dot v$, 11 = $\dot\psi$. The raw outputs are transformed per element $q_j = \lvert\operatorname{sigmoid}(o_j)\,\text{unc\_scale}_j\rvert$ (the host comment says "TODO need to sigmoid and scale", but the code does it in the shared tail), then
+Inputs (12 values; same idea as the mean network plus roll and the physics accelerations): rows 0–7 as above, 8 = $\sin(\text{STATIC\_ROLL})$, 9 = $\sin(\text{STATIC\_PITCH})$, 10 = $\dot v$, 11 = $\dot\psi$. The raw outputs are transformed per element $q_j = \lvert\operatorname{sigmoid}(o_j)\,\text{unc\_scale}_j\rvert$ (the host comment says "TODO need to sigmoid and scale", but the code does it in the shared tail), then
 
 $$
 Q_{vv} = q_0 + \big(c_{b,k}\,(k{=}0 ? v : 1)\big)^2 q_4 \;[+\,q_5 \text{ if output dim}=7]
 $$
 
+> **In words:** Speed noise is a learned base term $q_0$ plus the brake gain's effect scaled by learned $q_4$ (and optional $q_5$). The $q_j$ are network outputs squashed to $(0,1)$ and scaled.
+
 $$
 Q_{\psi\psi} = q_1 + \Big(\frac{v}{L}\cdot\frac{1}{s\cos^2(\sigma/s)}\Big)^2 q_3 \;[+\,q_6\text{ if output dim}=7]
 $$
 
+> **In words:** Yaw noise is a learned base $q_1$ plus learned $q_3$ times the squared sensitivity of yaw rate to steering angle (how much a steering error turns the car at this speed).
+
 $$
 Q_{xx}=q_2\sin^2\psi,\quad Q_{yy}=q_2\cos^2\psi,\quad Q_{xy}=Q_{yx}=-q_2\sin\psi\cos\psi
 $$
+
+> **In words:** Position noise is a learned magnitude $q_2$ rotated by the heading, exactly as in §4.4 but with $q_2$ replacing $Q_{11}$.
 
 All other entries are zero. In the **reverse gear** (`gear_sign == -1`) the code first calls the parent `computeQ` (§4.4) but then continues (no early return), so the network result overwrites it. `A` (the Jacobian) is inherited from §4.4.
 

@@ -19,4 +19,6 @@ All are `float -> float`, `inline __host__ __device__` (or `static inline`). Inc
 | `tanhshrink(x)` | $x-\tanh x$ | |
 | `tanhshrink_scale(x, scale)` | $a\,(x/a-\tanh(x/a))$ with $a=$`scale` | |
 
+In plain terms: `tanh` squashes any number into $(-1,1)$; `sigmoid` squashes into $(0,1)$ (used as a 0-to-1 gate); `relu` zeroes negatives; `tanh_scale` outputs a smoothly saturating value limited to $\pm c_1$ (gain $c_0$ controls how quickly it saturates); `tanhshrink` is nearly zero for small inputs and grows linearly for large ones.
+
 Tests: `tests/nn_helpers/activation_functions_tests.cu`.

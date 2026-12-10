@@ -25,6 +25,8 @@ $$
 \dot p_x = v_x,\quad \dot p_y = v_y,\quad \dot v_x = a_x,\quad \dot v_y = a_y
 $$
 
+> **In words:** A point mass on a plane: state is position $(p_x,p_y)$ and velocity $(v_x,v_y)$, the controls are accelerations $(a_x,a_y)$. Position changes at the velocity and velocity changes at the commanded acceleration; no friction or inertia.
+
 i.e. $\dot x = A x + B u$ with $A=\begin{bmatrix}0&I\\0&0\end{bmatrix}$, $B=\begin{bmatrix}0\\I\end{bmatrix}$. `computeGrad` writes `A(0,2)=A(1,3)=1`, `B(2,0)=B(3,1)=1` and returns `true`; `B(state)` returns the (state-independent) $B$ as a new `dfdu`.
 
 Host and device `computeDynamics` use hard-coded indices 0..3. No state constraints; control clamping from the base class.
@@ -36,6 +38,8 @@ Host and device `computeDynamics` use hard-coded indices 0..3. No state constrai
 $$
 x \leftarrow x + [0,\,0,\,\eta_x,\,\eta_y]^\top \Delta t,\qquad \eta\sim\mathcal N(0,\sigma^2)
 $$
+
+> **In words:** Simulated disturbance: each step, the velocities get a random kick of size $\eta\,\Delta t$, where $\eta$ is Gaussian noise with standard deviation $\sigma$. Positions are not disturbed directly.
 
 using an `std::mt19937 gen` seeded from `std::random_device` in the constructor. `setStateVariance(system_variance = 1.0)` sets $\sigma=\sqrt{\text{system\_variance}}$ (the constructor calls it with `system_noise`). Not used by the device rollout.
 

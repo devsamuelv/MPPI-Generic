@@ -43,6 +43,9 @@ $$
 r=\frac{\theta-t_{\text{start}}}{t_{\text{end}}-t_{\text{start}}},\quad
 u=a_i\Big(2\big[(1-r)v_{\text{left}}+r\,v_{\text{right}}\big]-1\Big).
 $$
+
+> **In words:** $r\in[0,1]$ is how far $\theta$ lies between the segment's start and end times. The control blends the left and right random values $v\in[0,1]$ linearly, then rescales from $[0,1]$ to $[-a_i,a_i]$.
+
   If additionally $k<(\phi_0+\phi_1)K$: $u\leftarrow\gamma_1 u+\bar u_{t,i}$.
 
 The kernel then stores the *noise* the downstream Gaussian-style kernel expects: $\text{output}=u/\sigma_i-\bar u_{t,i}$, because the consumer adds the nominal and scales by $\sigma$ (in-code comment: "control noise output gets scaled by the kernel, and added to nominal control, so we need to undo these operations").

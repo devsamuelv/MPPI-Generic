@@ -10,6 +10,8 @@ Given actual state $x$, goal (nominal) state $x_{goal}=x_{nom,t}$ and timestep $
 
 $$u = u_{nom,t} + \underbrace{K_t\,(x - x_{nom,t})}_{\texttt{k(x\_act, x\_goal, t)}}$$
 
+> **In words:** the applied control is the nominal MPPI control plus a correction proportional to how far the actual state $x$ is from the nominal $x_{nom,t}$; $K_t$ sets how strongly each state error is countered.
+
 For DDP, $K_t\in\mathbb{R}^{n_u\times n_x}$ is the gain at step $t$ (`fb_gain_traj_`). The library adds the nominal part itself.
 
 ## `struct GPUState`

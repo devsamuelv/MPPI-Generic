@@ -24,11 +24,15 @@ Computes
 
 $$C \leftarrow \alpha\,\operatorname{op}(A)\operatorname{op}(B)+\beta C,$$
 
+> **In words:** general matrix multiply: multiply $A$ and $B$ (each optionally transposed by $\operatorname{op}$), scale by $\alpha$, and add $\beta$ times the existing $C$. With $\alpha=1,\beta=0$ it is plain $C=AB$.
+
 with $\operatorname{op}(A)\in\mathbb R^{M\times K}$, $\operatorname{op}(B)\in\mathbb R^{K\times N}$, $C\in\mathbb R^{M\times N}$ column-major. `A` is stored as $M\times K$ when `A_OP==NONE` (leading dim $M$) and as $K\times M$ column-major when `TRANSPOSE` (accessed via `rowMajorIndex(m,k,K)`); `B` is $K\times N$ (`NONE`, leading dim $K$) or $N\times K$ (`TRANSPOSE`, leading dim $N$).
 
 Parallelisation: the $M\cdot N$ output elements are distributed over threads via `getParallel1DIndex<P_DIR>` (output `p` ↔ `(m,n)=unravelColumnMajor(p,M)`); each thread computes one dot product of length $K$:
 
 $$C_{mn} = \alpha\sum_{k=0}^{K-1}\operatorname{op}(A)_{mk}\operatorname{op}(B)_{kn}+\beta C_{mn}.$$
+
+> **In words:** each output entry is the dot product of row $m$ of $A$ with column $n$ of $B$, scaled by $\alpha$, plus $\beta$ times the old entry.
 
 There is no tiling / shared-memory staging; cost is $O(MNK/\text{threads})$. Inner loop strategy (compile time/`K`-dependent):
 - `K % 4 == 0` (and `sizeof(type4<T>) <= 16`) and not the (A `NONE`, B `TRANSPOSE`) combination: B (and A when transposed) are read 4 elements at a time through `type4<T>` loads (requires 16-byte-aligned data in those columns); 

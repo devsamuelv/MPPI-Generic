@@ -44,11 +44,15 @@ $$
 w_k=\exp\!\big(-\Delta_k/\lambda\big)\qquad(\texttt{launchNormExpKernel})
 $$
 
+> **In words:** a rollout costing $\Delta_k$ more than the best gets weight $e^{-\Delta_k/\lambda}$; with $\Delta_k=2\lambda$ that is about 0.14, and the best rollout always gets 1.
+
 * Otherwise: Tsallis weights ($\gamma$ = `getGamma()`, $r$ = `getRExp()`; `launchTsallisKernel`)
 
 $$
 w_k=\begin{cases}\exp\!\Big(\dfrac{\log(1-\Delta_k/\gamma)}{r-1}\Big)=\Big(1-\dfrac{\Delta_k}{\gamma}\Big)^{\frac1{r-1}} & \Delta_k<\gamma\\[2mm] 0 & \Delta_k\ge\gamma\end{cases}
 $$
+
+> **In words:** weights fall off as a power law and reach exactly zero once a rollout is $\gamma$ or more worse than the best. $r$ controls the shape (larger $r$ = sharper cut-off), so poor rollouts are discarded entirely rather than just down-weighted.
 
 In the Tsallis case $\lambda$ does not enter the weights (only the free-energy statistics). $\gamma\to\infty$ with $r\to1$ recovers the exponential; $r=2$ gives linear weights $1-\Delta_k/\gamma$; larger $r$ approaches a hard cut at $\gamma$ (cross-entropy-method style elite selection). Normalisation $\eta=\sum_k w_k$ and the update $u_t=\frac1\eta\sum_k w_k v^k_t$ are unchanged.
 

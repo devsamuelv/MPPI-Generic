@@ -7,8 +7,8 @@ Angle wrapping and interpolation, `__host__ __device__ static inline`, with `dou
 | Function | Formula |
 |---|---|
 | `normalizeAngle(angle)` | Wraps to $(-\pi,\pi]$ (approximately; see below). With $r=\operatorname{fmod}(\theta+\pi,\,2\pi)$: result $=r+\pi$ if $r\le0$, else $r-\pi$. |
-| `shortestAngularDistance(from, to)` | $\operatorname{normalize}(\text{to}-\text{from})$ — signed shortest rotation from `from` to `to`. |
-| `interpolateEulerAngleLinear(a1, a2, alpha)` | $\operatorname{normalize}\big(a_1+\alpha\,\operatorname{shortest}(a_1,a_2)\big)$ (Kuffner 2004, algorithm 6). $\alpha=0\to a_1$, $\alpha=1\to a_2$ wrapped. |
+| `shortestAngularDistance(from, to)` | $\operatorname{normalize}(\text{to}-\text{from})$ — signed shortest rotation from `from` to `to`. Meaning: the turn needed to get from one heading to another without going the long way round (e.g. $350^\circ\to10^\circ$ is $+20^\circ$). |
+| `interpolateEulerAngleLinear(a1, a2, alpha)` | $\operatorname{normalize}\big(a_1+\alpha\,\operatorname{shortest}(a_1,a_2)\big)$ (Kuffner 2004, algorithm 6). $\alpha=0\to a_1$, $\alpha=1\to a_2$ wrapped. Meaning: blends two angles by moving a fraction $\alpha$ of the shortest way from $a_1$ to $a_2$. |
 
 Details:
 - `fmod` keeps the sign of the dividend: for $\theta+\pi<0$, $r\in(-2\pi,0]$, and $r+\pi$ lands in $(-\pi,\pi]$. For $r>0$, $r-\pi\in(-\pi,\pi)$. Input exactly at $\pm\pi$ maps to $+\pi$ or $-\pi$ depending on rounding; the float version "might not be exact" and differs slightly between systems (source comment).
