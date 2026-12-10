@@ -328,6 +328,8 @@ Visualisation buffers (`resizeSampledControlTrajectories`): `sampled_outputs_d_`
 
 ## Sampled-trajectory visualisation
 
+A practical walkthrough (enabling, CSV export, plotting, caveats) is in [../tutorial_debugging_visualization.md](../tutorial_debugging_visualization.md).
+
 Disabled by default (`perc_sampled_control_trajectories_ = 0`, `num_top_control_trajectories_ = 0`).
 
 * `setPercentageSampledControlTrajectoriesHelper(perc, multiplier=1)` (public base helper; each concrete class exposes `setPercentageSampledControlTrajectories(perc)` which fixes `multiplier` to 1, or 2 for Tube/RMPPI) and `setTopNSampledControlTrajectoriesHelper(n)` both (re)allocate buffers through `resizeSampledControlTrajectories(perc, mult, top)` and tell the sampler how many visualisation rollouts to keep (`setNumVisRollouts`).

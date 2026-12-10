@@ -212,6 +212,6 @@ several `NUM_ROLLOUTS` constants (e.g. a function `template <int K> void sweep()
 | Behaviour changes when you change the horizon | costs are horizon-averaged; if you also changed the cost scale, retune $\lambda$ |
 | Same settings give different results each run | sampling is random; average several runs and compare means, not single runs |
 
-See also: [choosing a controller](tutorial_choosing_controller.md), [controllers](controllers/README.md) (variants with extra parameters),
+See also: [debugging and visualisation](tutorial_debugging_visualization.md), [choosing a controller](tutorial_choosing_controller.md), [controllers](controllers/README.md) (variants with extra parameters),
 [sampling distributions](sampling_distributions/README.md) (all noise parameters), and [core](core/README.md) (kernel
 timing and block shapes).

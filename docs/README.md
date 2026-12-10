@@ -17,6 +17,7 @@ files it documents under **Source:**.
 | [tutorial_tuning.md](tutorial_tuning.md) | tuning the temperature, noise std-dev and number of rollouts, with diagnostics |
 | [tutorial_choosing_controller.md](tutorial_choosing_controller.md) | choosing between Vanilla, Colored, Tube and RMPPI, and what each requires of you |
 | [tutorial_real_time_plant.md](tutorial_real_time_plant.md) | running a controller in real time with `BasePlant`: threads, timing, simulated robot, real-robot mapping |
+| [tutorial_debugging_visualization.md](tutorial_debugging_visualization.md) | diagnosing a controller: scalar diagnostics, CPU replay, plotting sampled trajectories |
 | [glossary.md](glossary.md) | plain-language definitions of MPPI, control and CUDA terms |
 | [theory.md](theory.md) | MPPI derivation (free energy, importance sampling), the exact formulas the code evaluates, Tsallis weights, smoothing |
 | [architecture.md](architecture.md) | component model, host/device duality, class hierarchy, one `computeControl()` call, kernel choice, streams |
@@ -71,6 +72,7 @@ flowchart TD
 - **I want robust control with tracking feedback.** [feedback_controllers](feedback_controllers/README.md) →
   [tube_mppi_controller](controllers/tube_mppi_controller.md) / [robust_mppi_controller](controllers/robust_mppi_controller.md).
 - **I want to run on a robot in real time.** [real-time tutorial](tutorial_real_time_plant.md), [base_plant](core/base_plant.md), [buffered_plant](core/buffered_plant.md).
+- **Something misbehaves and I need to see why.** [debugging and visualisation tutorial](tutorial_debugging_visualization.md), [tuning](tutorial_tuning.md), [known issues](known_issues.md).
 - **I want to learn from examples and tests.** [project/examples](project/examples.md), [project/testing](project/testing.md).
 
 ## Citation

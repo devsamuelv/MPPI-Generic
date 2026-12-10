@@ -39,6 +39,7 @@ changed. Each item says where it lives so the corresponding component page can b
 - Tube and Robust `calculateSampledStateTrajectories()` pass `cost_->cost_d_` / `sampler_->sampling_d_` (device copies) where host objects are expected, copy `2*n` trajectories and use `sizeof(float)` for `int` crash status; the path looks stale.
 - Robust MPPI never fills the base `state_`/`output_` (`getActualStateSeq()` is zeros); `best_index_` keeps its old value when no candidate passes; `optimization_stride_` is stored but unused; its `slide`/feedback overrides are empty (call `updateImportanceSamplingControl` before `computeControl`).
 - `setDebug(b)` always sets the log level to `DEBUG`; `getDebug()` returns `float`; `dt_` has no default and rollout block dims default to `dim3(1,1,1)`.
+- `Controller::copySampledControlFromDevice` copies `control_d_` into visualisation slot 0 ("the optimized control sequence"), but `control_d_` is allocated in `allocateCUDAMemoryHelper` and, in the live controllers, never written (only the legacy Primitives code and a disabled test reference it); slot 0 of `getSampledOutputTrajectories()` can therefore contain uninitialised data. Use `getTargetOutputSeq()` for the nominal plan ([tutorial_debugging_visualization.md](tutorial_debugging_visualization.md)). The only visualisation test checks the vector length.
 
 ## Dynamics (`include/mppi/dynamics/`)
 
