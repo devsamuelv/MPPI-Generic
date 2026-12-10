@@ -392,6 +392,7 @@ indicator; see [theory.md](theory.md#5-diagnostics-free-energy-estimate).
 
 ## 5. Where to go next
 
+- **Tuning:** pick $\lambda$, the noise std-dev and the rollout count with the [tuning tutorial](tutorial_tuning.md).
 - **Different noise:** swap `SAMPLER` for the colored-noise or smooth sampler ([sampling_distributions](sampling_distributions/README.md)).
 - **Disturbances / tracking error:** use `TubeMPPIController` or `RobustMPPIController` with a real DDP feedback
   controller ([controllers](controllers/README.md), [feedback_controllers](feedback_controllers/README.md)); both need
