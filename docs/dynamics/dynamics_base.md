@@ -59,7 +59,7 @@ Fixed-size Eigen members may be vectorised; a derived class holding fixed-size E
 
 | Member | Type / default | Meaning |
 |---|---|---|
-| `control_rngs_` | `float2[CONTROL_DIM]`, default $(-\text{FLT\_MAX}, \text{FLT\_MAX})$ | `.x` = min, `.y` = max of each control |
+| `control_rngs_` | `float2[CONTROL_DIM]`, default $(-\text{FLT MAX}, \text{FLT MAX})$ | `.x` = min, `.y` = max of each control |
 | `control_deadband_` | `float[CONTROL_DIM]`, default 0 | deadband width per control |
 | `zero_control_` | `control_array`, default zero | what "zero control" means (e.g. hover thrust for a quadrotor) |
 | `model_d_` | `CLASS_T*` | device copy; `nullptr` until `GPUSetup()` and `nullptr` on device |
@@ -97,7 +97,7 @@ Models that own more GPU memory (e.g. `NeuralNetModel`) hide `GPUSetup`, `params
 | `computeStateDeriv(state, control, state_der)` | `computeKinematics` then `computeDynamics` (via the derived class). |
 | `updateState(state, next_state, state_der, dt)` | $x_{t+1} = x_t + \dot x\,\Delta t$ (explicit Euler). |
 | `step(state, next_state, state_der, control, output, t, dt)` | `computeStateDeriv` → `updateState` → `stateToOutput`. |
-| `stateToOutput(state, output)` | copies the first $\min(\text{OUTPUT\_DIM},\text{STATE\_DIM})$ entries. |
+| `stateToOutput(state, output)` | copies the first $\min(\text{OUTPUT DIM},\text{STATE DIM})$ entries. |
 | `computeGrad(state, control, A, B)` | returns `false` (no Jacobians). Models that implement it return `true` and fill `A`, `B`; several (cartpole, double integrator, Dubins) write only the nonzero entries, so the caller must pass zero-initialised matrices. |
 | `enforceConstraints(state, control)` | per-control deadband and clamp (below). |
 | `interpolateState(s1, s2, alpha)` | $(1-\alpha)s_1 + \alpha s_2$. Models with angles override. |

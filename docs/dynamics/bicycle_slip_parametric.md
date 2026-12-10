@@ -99,23 +99,23 @@ $$
 
 ### 4.2 Intended model (code is present only as comments)
 
-With $F_{th} = \tanh\!\big(c_{rpm,2}\hat n^2 + c_{rpm,1}\hat n + c_{rpm,0}\big)\,s_{rpm}$ where $\hat n = \text{ENGINE\_RPM}/1000 - n_{\min}$, and the helper functions of `utils/activation_functions.cuh`:
+With $F_{th} = \tanh\!\big(c_{rpm,2}\hat n^2 + c_{rpm,1}\hat n + c_{rpm,0}\big)\,s_{rpm}$ where $\hat n = \text{ENGINE RPM}/1000 - n_{\min}$, and the helper functions of `utils/activation_functions.cuh`:
 
 $$
-\text{tanh\_scale}(x;c)=c_1\tanh(c_0 x),\qquad \text{tanh\_vel\_scale}(x,v;c)=x\,c_1\tanh(c_0 v).
+\text{tanh scale}(x;c)=c_1\tanh(c_0 x),\qquad \text{tanh vel scale}(x,v;c)=x\,c_1\tanh(c_0 v).
 $$
 
-> **In words:** Two shaping functions: $\text{tanh\_scale}$ is a smooth saturating curve (slope $c_0$ near zero, ceiling $c_1$); $\text{tanh\_vel\_scale}$ scales a quantity $x$ by a saturating function of speed $v$, so it fades out at standstill.
+> **In words:** Two shaping functions: $\text{tanh scale}$ is a smooth saturating curve (slope $c_0$ near zero, ceiling $c_1$); $\text{tanh vel scale}$ scales a quantity $x$ by a saturating function of speed $v$, so it fades out at standstill.
 
 (`act_func::tanhshrink_scale` etc. are referred to by the device comment variant; they are not active.) The host-comment variant reads:
 
 | Quantity | Formula |
 |---|---|
-| brake force | $F_{br} = \text{tanh\_vel\_scale}(b, v_x; c_{brake})$ |
-| rolling drag | $F_{roll} = \text{tanh\_scale}(v_x; c_{rolling})$ |
+| brake force | $F_{br} = \text{tanh vel scale}(b, v_x; c_{brake})$ |
+| rolling drag | $F_{roll} = \text{tanh scale}(v_x; c_{rolling})$ |
 | longitudinal force | $F_x = F_{th} - F_{br} - F_{roll}$ |
 | steer wheel angle | $\beta = \tan(\sigma/s)$, parametric yaw rate $\omega_p = \tfrac{v_x}{L}\beta$ |
-| lateral force | $F_y = \tanh(v_x\,\omega\,c_{y,0})\,c_{y,1} - \text{tanh\_scale}(v_y; c_{sliding})$ |
+| lateral force | $F_y = \tanh(v_x\,\omega\,c_{y,0})\,c_{y,1} - \text{tanh scale}(v_y; c_{sliding})$ |
 
 $$
 \dot\omega = (\omega_p - \omega)\,c_\omega - \omega\,c_{v\omega},\qquad
@@ -157,8 +157,8 @@ flowchart TD
 **Host `step`**: `computeDynamics`, `updateState`, zero `output`, `computeUncertaintyPropagation` (parent), `computeStaticSettling` on texture 0 (roll/pitch from the previous state, height written to `BASELINK_POS_I_Z`), parent `setOutputs`, then overrides
 
 $$
-\text{BASELINK\_VEL\_B\_Y} = v_y,\quad \text{ACCEL\_Y} = \dot v_y,\quad \text{OMEGA\_Z} = \omega,\quad
-\text{TOTAL\_VELOCITY} = \operatorname{sign}(v_x)\sqrt{v_x^2+v_y^2}.
+\text{BASELINK VEL B Y} = v_y,\quad \text{ACCEL Y} = \dot v_y,\quad \text{OMEGA Z} = \omega,\quad
+\text{TOTAL VELOCITY} = \operatorname{sign}(v_x)\sqrt{v_x^2+v_y^2}.
 $$
 
 > **In words:** The reported outputs are overwritten with sideways speed, sideways acceleration, yaw rate, and a signed total speed $\operatorname{sign}(v_x)\sqrt{v_x^2+v_y^2}$, so total speed is negative when reversing.

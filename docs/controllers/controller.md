@@ -306,7 +306,7 @@ These map to `freeEnergyMean` $=F$, `freeEnergyVariance` $=\mathrm{Var}[F]$, `fr
 
 ## GPU memory layout
 
-Allocated by `allocateCUDAMemoryHelper(nominal_size)` with $N = \text{nominal\_size}+1$ systems (1 for Vanilla/Colored, 2 for Tube/RMPPI):
+Allocated by `allocateCUDAMemoryHelper(nominal_size)` with $N$ = `nominal_size` + 1 systems (1 for Vanilla/Colored, 2 for Tube/RMPPI):
 
 | Member | Size (floats unless noted) | Content |
 |---|---|---|

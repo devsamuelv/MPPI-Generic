@@ -14,7 +14,7 @@
 | `std_dev[C_DIM*MAX_DISTRIBUTIONS]` | `float[]`, `float4`-aligned | all `1.0f` (set in ctor) | $\sigma_{d,i}$, indexed `[d*C_DIM + i]` |
 | `control_cost_coeff[C_DIM]` | `float[]` | `0` | $c_i$ in the likelihood/feedback cost. **Zero by default, which disables the importance-sampling term** — set it (e.g. to $1$, or to $\lambda$-scaled inverse control weights) to enable it |
 | `pure_noise_trajectories_percentage` | `float` | `0.01` | fraction of the *last* rollouts that use zero mean (pure exploration around 0) |
-| `std_dev_decay` | `float` | `1.0` | per-iteration multiplicative decay of $\sigma$: $\sigma\leftarrow\sigma\cdot\text{decay}^{\text{iteration\_num}}$ |
+| `std_dev_decay` | `float` | `1.0` | per-iteration multiplicative decay of $\sigma$: $\sigma\leftarrow\sigma\cdot\text{decay}^{\text{iteration num}}$ |
 | `rewrite_controls_block_dim` | `dim3` | `(32,16,1)` | block dims of the `setGaussianControls` kernel (x: rollouts, y: time, z: distributions) |
 | `sum_strides` | `int` | `32` | strides parameter of the weighted-reduction kernel |
 | `time_specific_std_dev` | `bool` | `false` | std-dev is per timestep (see below) |
@@ -67,11 +67,11 @@ $$
 
 > **In words:** GPU shared-memory size in floats: space for the means of all distributions, the std-devs, and one tile of noise per thread block. $D$ distributions, $T$ steps, $m$ controls; the total must fit the device limit.
 
-Per sample $(d,k,t)$, with $\bar\sigma=\text{std\_dev\_decay}^{\text{iteration\_num}}\,\sigma$:
+Per sample $(d,k,t)$, with $\bar\sigma=\text{std dev decay}^{\text{iteration num}}\,\sigma$:
 
 $$
 u_{d,k,t}=\begin{cases}
-\mu_{d,t} & k=0\ \text{or}\ t<\text{optimization\_stride}\\[2pt]
+\mu_{d,t} & k=0\ \text{or}\ t<\text{optimization stride}\\[2pt]
 \bar\sigma_{d,t}\odot\varepsilon & k\ge(1-p_{\text{pure}})\,K\quad(\text{zero-mean})\\[2pt]
 \mu_{d,t}+\bar\sigma_{d,t}\odot\varepsilon & \text{otherwise}
 \end{cases}

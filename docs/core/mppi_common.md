@@ -169,7 +169,7 @@ Notes: the sampled controls are clamped by `enforceConstraints` and written back
 Same as above without costs. After every `step`, the output `y` is copied to global memory with `mp1::loadArrayParallel<OUTPUT_DIM>`:
 
 $$
-\texttt{y\_d}\big[\,((K\cdot z+k)\,T+t)\cdot O\ +\ j\,\big]=y^{k,z}_{t,j}.
+\texttt{y d}\big[\,((K\cdot z+k)\,T+t)\cdot O\ +\ j\,\big]=y^{k,z}_{t,j}.
 $$
 
 > **In words:** the output $j$ of rollout $k$ at time $t$ for system $z$ is stored in a flat array, ordered by system, then rollout, then time step, then output component ($O$ = output dimension).

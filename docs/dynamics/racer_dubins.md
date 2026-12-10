@@ -138,7 +138,7 @@ and indexes `c_t[k]`, `c_b[k]`, `c_v[k]` (and `Q_x_v[k]`) with it. The `0.2` con
 With $u_t$ = `control[THROTTLE_BRAKE]`, $u_s$ = `control[STEER_CMD]`, $e = [u_t<0](-u_t) - b$ (the gap between the brake demanded by the pedal and the current brake state):
 
 $$
-\dot b = \operatorname{clamp}\!\big(k_b^{\pm}\, e,\; -\texttt{max\_brake\_rate\_neg},\; \texttt{max\_brake\_rate\_pos}\big)
+\dot b = \operatorname{clamp}\!\big(k_b^{\pm}\, e,\; -\texttt{max brake rate neg},\; \texttt{max brake rate pos}\big)
 $$
 
 > **In words:** The brake actuator lags the pedal: the brake state $b$ chases the commanded brake $-u_t$ at a rate proportional to the gap $e$ (gain $k_b^{\pm}$), with the rate capped so it cannot jump instantly.
@@ -588,7 +588,7 @@ $$
 With $e=[u_t<0](-u_t)-b$:
 
 $$
-\dot b = \operatorname{clamp}\!\Big([e>0]\,(p_0 e + p_1 e\lvert e\rvert) + [e<0]\,(n_0 e + n_1 e\lvert e\rvert),\;-\texttt{max\_brake\_rate\_neg},\;\texttt{max\_brake\_rate\_pos}\Big)
+\dot b = \operatorname{clamp}\!\Big([e>0]\,(p_0 e + p_1 e\lvert e\rvert) + [e<0]\,(n_0 e + n_1 e\lvert e\rvert),\;-\texttt{max brake rate neg},\;\texttt{max brake rate pos}\Big)
 $$
 
 > **In words:** Brake lag as in §3.2, but the response is quadratic in the gap $e$ (stronger for big commands), with separate coefficients for pressing ($p$) and releasing ($n$); the result is clamped to the maximum brake rates.
@@ -609,7 +609,7 @@ Only when `gear_sign == 1`. Input (11 values; host builds a `VectorXf`, device w
 | 5 | $\max(u_t,0)$ (throttle command) |
 | 6 | $\max(-u_t,0)$ (brake command) |
 | 7 | `STEER_CMD` |
-| 8 | $\sin(\text{STATIC\_PITCH})$ |
+| 8 | $\sin(\text{STATIC PITCH})$ |
 | 9 | $\dot v$ (parametric) |
 | 10 | $\dot\psi$ (parametric) |
 
@@ -618,14 +618,14 @@ The network sees the vehicle's current speed, yaw rate, actuator states and comm
 and
 
 $$
-\dot v \mathrel{+}= \mathrm{LSTM}_{mean}(\cdot)_0,\qquad \dot\psi \mathrel{+}= \mathrm{LSTM}_{mean}(\cdot)_1,\qquad \texttt{OMEGA\_Z}_{k+1} = \dot\psi.
+\dot v \mathrel{+}= \mathrm{LSTM}_{mean}(\cdot)_0,\qquad \dot\psi \mathrel{+}= \mathrm{LSTM}_{mean}(\cdot)_1,\qquad \texttt{OMEGA Z}_{k+1} = \dot\psi.
 $$
 
 > **In words:** A learned network corrects the physics: its two outputs are added to the predicted acceleration and yaw rate, capturing effects the parametric model misses. The corrected yaw rate is also stored as the next yaw-rate state.
 
 ### 7.6 Uncertainty LSTM and `computeQ`
 
-Inputs (12 values; same idea as the mean network plus roll and the physics accelerations): rows 0–7 as above, 8 = $\sin(\text{STATIC\_ROLL})$, 9 = $\sin(\text{STATIC\_PITCH})$, 10 = $\dot v$, 11 = $\dot\psi$. The raw outputs are transformed per element $q_j = \lvert\operatorname{sigmoid}(o_j)\,\text{unc\_scale}_j\rvert$ (the host comment says "TODO need to sigmoid and scale", but the code does it in the shared tail), then
+Inputs (12 values; same idea as the mean network plus roll and the physics accelerations): rows 0–7 as above, 8 = $\sin(\text{STATIC ROLL})$, 9 = $\sin(\text{STATIC PITCH})$, 10 = $\dot v$, 11 = $\dot\psi$. The raw outputs are transformed per element $q_j = \lvert\operatorname{sigmoid}(o_j)\,\text{unc scale}_j\rvert$ (the host comment says "TODO need to sigmoid and scale", but the code does it in the shared tail), then
 
 $$
 Q_{vv} = q_0 + \big(c_{b,k}\,(k{=}0 ? v : 1)\big)^2 q_4 \;[+\,q_5 \text{ if output dim}=7]

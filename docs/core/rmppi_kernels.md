@@ -33,7 +33,7 @@ Output: `trajectory_costs_d[k]` for $k<$ `num_rollouts`. The controller then ave
 Let $z_{nom}=$ `NOMINAL_STATE_IDX` (default 0) and $z\neq z_{nom}$ be the real system(s). All systems of sample $k$ share the **same sampled control perturbation** `u` (`readControlSample(global_idx, t, distribution_idx=z …)`), but real systems add the ancillary feedback
 
 $$
-u^{real}_t = u_t + K(x^{real}_t,\,x^{nom}_t),\qquad \texttt{fb\_controller->k(x, x\_nom, t, theta\_fb, fb\_control)}
+u^{real}_t = u_t + K(x^{real}_t,\,x^{nom}_t),\qquad \texttt{fb controller->k(x, x nom, t, theta fb, fb control)}
 $$
 
 > **In words:** a real system applies the sampled control plus a feedback correction $K(\cdot)$ that pushes its state $x^{real}$ back toward the nominal state $x^{nom}$, like a tracking controller.

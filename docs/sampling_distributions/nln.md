@@ -25,7 +25,7 @@ For each control dim $i$ (only distribution 0 is drawn; the rest are copied):
 
 $$
 \varepsilon^{N}_{k,t,i}\sim\mathcal N(0,1),\qquad
-\ell_{k,t,i}\sim\text{LogNormal}(0,\,s_i^2)\ \ (\ln\ell\sim\mathcal N(0,s_i^2),\ s_i=\texttt{std\_dev}[i]),
+\ell_{k,t,i}\sim\text{LogNormal}(0,\,s_i^2)\ \ (\ln\ell\sim\mathcal N(0,s_i^2),\ s_i=\texttt{std dev}[i]),
 $$
 
 > **In words:** two independent draws per element: a standard normal $\varepsilon^N$ (symmetric, mean 0) and a positive random multiplier $\ell$ whose logarithm is normal with std $s_i$.

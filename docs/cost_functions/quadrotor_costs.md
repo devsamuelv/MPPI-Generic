@@ -38,7 +38,7 @@ $$
 
 $$
 c_{att}=\begin{cases}
-w_\phi\phi_e^2+w_\theta\theta_e^2+w_\psi\psi_e^2 & \texttt{use\_euler}\\
+w_\phi\phi_e^2+w_\theta\theta_e^2+w_\psi\psi_e^2 & \texttt{use euler}\\
 w_q\sum_{j=0}^{3} q_{e,j}^2 & \text{otherwise (intended)}
 \end{cases}
 $$

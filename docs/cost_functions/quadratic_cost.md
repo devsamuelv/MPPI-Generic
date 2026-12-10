@@ -11,7 +11,7 @@ With $y_t$ the output, $y^*_{k(t)}$ the desired output and $q_i$ = `s_coeffs[i]`
 $$
 c(y_t, t) = \sum_{i=0}^{n_y-1} q_i\,\big(y_{t,i} - y^{*}_{k(t),i}\big)^2,
 \qquad
-k(t) = \min\big(\texttt{current\_time} + t,\; \texttt{TIME\_HORIZON}-1\big)
+k(t) = \min\big(\texttt{current time} + t,\; \texttt{TIME HORIZON}-1\big)
 $$
 
 > **In words:** each output component's squared error from its goal, weighted by $q_i$ (bigger $q_i$ = more important), summed up. For a goal trajectory the goal is read at index $k(t)$, which advances with time and then holds at the last goal.

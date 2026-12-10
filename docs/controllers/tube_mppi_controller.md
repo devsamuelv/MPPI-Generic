@@ -65,7 +65,7 @@ After each optimisation iteration (inside the `num_iters_` loop):
 
 $$
 \text{if}\;\; \rho_{\mathrm{real}} < \rho_{\mathrm{nom}} + \tau_{\mathrm{nom}}:\qquad
-x^{\mathrm{nom}}_{0:T-1}\leftarrow x_{0:T-1},\quad u^{\mathrm{nom}}_{0:T-1}\leftarrow u_{0:T-1},\quad \texttt{nominal\_state\_used}=0
+x^{\mathrm{nom}}_{0:T-1}\leftarrow x_{0:T-1},\quad u^{\mathrm{nom}}_{0:T-1}\leftarrow u_{0:T-1},\quad \texttt{nominal state used}=0
 $$
 
 > **In words:** if the real system's best cost is not worse than the nominal's by more than the threshold $\tau_{\mathrm{nom}}$, the nominal plan is replaced with the real one (re-centre the tube); otherwise the old nominal is kept and feedback pulls the system back to it.

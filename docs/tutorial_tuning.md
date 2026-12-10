@@ -105,7 +105,7 @@ Things that follow from how the sampler works (`GaussianDistribution`):
 - The last `pure_noise_trajectories_percentage` of the samples (default $1\,\%$) are zero-mean ($v=\sigma\epsilon$),
   which lets the optimiser jump away from the current plan.
 - With several optimisation passes per call (`max_iter`/`num_iters_`), the noise shrinks each pass by
-  `std_dev_decay` (default 1, i.e. no decay): iteration $i$ uses $\sigma\cdot\texttt{std\_dev\_decay}^{\,i}$.
+  `std_dev_decay` (default 1, i.e. no decay): iteration $i$ uses $\sigma\cdot\texttt{std dev decay}^{\,i}$.
 - Different channels can have very different ranges; set each `std_dev[i]` separately.
 
 White noise makes the residual jitter of the averaged control roughly
@@ -141,7 +141,7 @@ of the average, at the price of GPU time and memory:
 
 - **Latency:** time `computeControl()` for a few values of $K$. Runtime grows with $K$ once the GPU is saturated; below
   that point extra rollouts are nearly free. Pick the largest $K$ that fits your control period with margin.
-- **Memory:** device buffers scale like $K\cdot T_{\max}\cdot(\texttt{OUTPUT\_DIM}+\texttt{CONTROL\_DIM})$ floats (rollout
+- **Memory:** device buffers scale like $K\cdot T_{\max}\cdot(\texttt{OUTPUT DIM}+\texttt{CONTROL DIM})$ floats (rollout
   outputs plus control samples, more for Tube/RMPPI with two systems).
 - **Block shape:** the launch grid is rounded up (`int_ceil(K, block.x)`), so $K$ need not be a multiple of
   `dynamics_rollout_dim_.x`, but multiples avoid idle threads. The controller benchmarks the fused versus split

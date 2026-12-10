@@ -6,7 +6,7 @@
 
 ## Math (matches the code)
 
-Input $x_t\in\mathbb{R}^{\text{INPUT\_DIM}}$, hidden $h_{t-1}$, cell $c_{t-1}\in\mathbb{R}^{\text{HIDDEN\_DIM}}$:
+Input $x_t\in\mathbb{R}^{\text{INPUT DIM}}$, hidden $h_{t-1}$, cell $c_{t-1}\in\mathbb{R}^{\text{HIDDEN DIM}}$:
 
 $$
 \begin{aligned}

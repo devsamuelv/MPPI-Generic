@@ -147,7 +147,7 @@ $$
 
 with $k_s$ = `steering_constant`, $c_u$ = `steer_command_angle_scale` (there is **no** clamp on $\delta$ or $\dot\delta$).
 
-**Omega Jacobian.** When `omegaJacobian != nullptr`, `computeStateDeriv` returns the $3\times3$ matrix $\partial\dot\omega/\partial\omega = J^{-1}\big(\mathrm{Jwxw\_jac} + \partial\tau/\partial\omega\big)$, where $\mathrm{Jwxw\_jac} = [\,J\,]\!\times\!\omega$-terms as coded and $\partial\tau/\partial\omega$ is accumulated from per-wheel Jacobians of $f_k$, $f_t$, $f_s$ (tests compare it with finite differences within a loose tolerance of 2).
+**Omega Jacobian.** When `omegaJacobian != nullptr`, `computeStateDeriv` returns the $3\times3$ matrix $\partial\dot\omega/\partial\omega = J^{-1}\big(\text{Jwxw jac} + \partial\tau/\partial\omega\big)$, where $\text{Jwxw jac} = [\,J\,]\!\times\!\omega$-terms as coded and $\partial\tau/\partial\omega$ is accumulated from per-wheel Jacobians of $f_k$, $f_t$, $f_s$ (tests compare it with finite differences within a loose tolerance of 2).
 
 ### Integration
 

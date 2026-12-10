@@ -40,7 +40,7 @@ $$
 4. Inverse real FFT (`cufftExecC2R`, plan `plan_ = cufftPlan1d(N, CUFFT_C2R, D*K*m)`, bound to `stream_`): $y_{k,i}[t]=\sum_j Z_{k,i,j}e^{2\pi\mathrm{i}jt/N}$ (unnormalised).
 5. `rearrangeNoise` normalises, subtracts a decaying offset, and transposes `[traj][control][time]` $\to$ `[traj][time][control]`:
 $$
-\varepsilon_{k,t,i}=\frac{y_{k,i}[t]-y_{k,i}[t_0]\,\rho^{\,t}}{2T\,\sigma_i}\ ,\quad t_0=\text{optimization\_stride}.
+\varepsilon_{k,t,i}=\frac{y_{k,i}[t]-y_{k,i}[t_0]\,\rho^{\,t}}{2T\,\sigma_i}\ ,\quad t_0=\text{optimization stride}.
 $$
 
 > **In words:** the final noise at step $t$ is the raw inverse-FFT value, minus a correction that makes it zero at the first non-executed step $t_0$ and fades as $\rho^t$ (with $\rho=0.97$, about 40% left after 30 steps), divided by $2T\sigma_i$ for unit variance.

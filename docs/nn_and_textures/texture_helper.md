@@ -43,7 +43,7 @@ so $(u,v,s)\in[0,1]^3$ spans the map and are the normalized coordinates passed t
 
 Body offsets (e.g. sensor point on a vehicle) use `mppi::math::bodyOffsetToWorldPoseEuler` (`math_utils.h`):
 
-$$p_w = R_{\text{NWU}}(\text{roll},\text{pitch},\text{yaw})\,\text{offset} + \text{body\_pose}$$
+$$p_w = R_{\text{NWU}}(\text{roll},\text{pitch},\text{yaw})\,\text{offset} + \text{body pose}$$
 
 > **In words:** A point fixed on the vehicle (offset) is rotated by the vehicle's roll, pitch and yaw and shifted by its position to get its world position, e.g. a wheel contact point.
 

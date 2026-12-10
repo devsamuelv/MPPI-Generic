@@ -41,7 +41,7 @@ $$
 
 > **In words:** Simulated disturbance: each step, the velocities get a random kick of size $\eta\,\Delta t$, where $\eta$ is Gaussian noise with standard deviation $\sigma$. Positions are not disturbed directly.
 
-using an `std::mt19937 gen` seeded from `std::random_device` in the constructor. `setStateVariance(system_variance = 1.0)` sets $\sigma=\sqrt{\text{system\_variance}}$ (the constructor calls it with `system_noise`). Not used by the device rollout.
+using an `std::mt19937 gen` seeded from `std::random_device` in the constructor. `setStateVariance(system_variance = 1.0)` sets $\sigma=\sqrt{\text{system variance}}$ (the constructor calls it with `system_noise`). Not used by the device rollout.
 
 ## API
 

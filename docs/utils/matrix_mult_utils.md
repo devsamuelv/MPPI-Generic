@@ -9,8 +9,8 @@ Small, statically sized dense linear-algebra kernels for use *inside* device cod
 |---|---|
 | `unravelColumnMajor(index, num_rows)` | `int2(row = index % num_rows, col = index / num_rows)` |
 | `unravelRowMajor(index, num_cols)` | `int2(row = index / num_cols, col = index % num_cols)` |
-| `constexpr columnMajorIndex(row, col, num_rows)` | $col\cdot num\_rows+row$ |
-| `constexpr rowMajorIndex(row, col, num_cols)` | $row\cdot num\_cols+col$ |
+| `constexpr columnMajorIndex(row, col, num_rows)` | $\text{col}\cdot \text{num rows}+\text{row}$ |
+| `constexpr rowMajorIndex(row, col, num_cols)` | $\text{row}\cdot \text{num cols}+\text{col}$ |
 
 `enum class MAT_OP { NONE, TRANSPOSE }`. `devMatrix<M,N,T=float>` is a thin non-owning column-major view (`T* data`, `rows`, `cols`, `operator()(i,j) const`).
 

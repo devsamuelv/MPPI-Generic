@@ -22,7 +22,7 @@ Let $v_{k,t}$ be the derivative ("action-derivative") sample and $\bar v_t$ the 
 1. Draw $\varepsilon_{k,t}\sim\mathcal N(0,I)$ into `deriv_action_noise_d_` (copied to other distributions if `use_same_noise_for_all_distributions`).
 2. Time-shift the derivative mean: `shiftControlTrajectory` (one block per distribution, `CONTROL_DIM` threads, shared memory $T m$ floats) does
 $$
-\bar v_t\leftarrow\bar v_{\min(t+s,\,T-1)},\qquad s=\text{optimization\_stride}.
+\bar v_t\leftarrow\bar v_{\min(t+s,\,T-1)},\qquad s=\text{optimization stride}.
 $$
 
 > **In words:** slide the mean action-derivative forward by $s$ steps so the old plan lines up with the new, later start time; the final value is repeated to fill the end.

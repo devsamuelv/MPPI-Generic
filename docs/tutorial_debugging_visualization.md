@@ -115,7 +115,7 @@ The buffers are (re)allocated by the two setters, so call them once, not every i
 | `top_n_costs_` | $w_k/\eta$ of each top-N sample |
 
 $$
-\texttt{top\_n\_costs}[i]=\frac{w_{k_i}}{\eta},\qquad w_k=e^{-(S_k-\rho)/\lambda},\quad \eta=\sum_k w_k
+\texttt{top n costs}[i]=\frac{w_{k_i}}{\eta},\qquad w_k=e^{-(S_k-\rho)/\lambda},\quad \eta=\sum_k w_k
 $$
 
 > **In words:** the entry for the $i$-th best rollout $k_i$ is its share of the total weight, a number between 0 and 1.

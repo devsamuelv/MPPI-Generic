@@ -8,7 +8,7 @@
 
 Given actual state $x$, goal (nominal) state $x_{goal}=x_{nom,t}$ and timestep $t$, a feedback controller returns a *correction*, not a full control:
 
-$$u = u_{nom,t} + \underbrace{K_t\,(x - x_{nom,t})}_{\texttt{k(x\_act, x\_goal, t)}}$$
+$$u = u_{nom,t} + \underbrace{K_t\,(x - x_{nom,t})}_{\texttt{k(x act, x goal, t)}}$$
 
 > **In words:** the applied control is the nominal MPPI control plus a correction proportional to how far the actual state $x$ is from the nominal $x_{nom,t}$; $K_t$ sets how strongly each state error is countered.
 
@@ -56,7 +56,7 @@ Constructor `FeedbackController(float dt = 0.01, int num_timesteps = NUM_TIMESTE
 | `virtual control_array k_(x_act, x_goal, t, TEMPLATED_FEEDBACK_STATE& fb_state) = 0` | Host version of the law with an explicit state (so callers can evaluate with a snapshot while `computeFeedback` is updating the internal one). Must equal the device `k()` for the same state. |
 | `virtual control_array k(x_act, x_goal, t)` | Calls `k_` with the internal state pointer. |
 | `virtual void computeFeedback(init_state, goal_traj, control_traj) = 0` | (Re)compute the feedback data about the nominal trajectory (`goal_traj`: `STATE_DIM x NUM_TIMESTEPS`, `control_traj`: `CONTROL_DIM x NUM_TIMESTEPS`). Writes the state to host `state_`; does **not** necessarily upload (DDP leaves `copyToDevice` commented out; controllers call `fb_controller_->copyToDevice(false)` before rollouts). |
-| `virtual interpolateFeedback_(state, goal_state, rel_time, fb_state)` | Linear interpolation between `k_` at `lower_idx=int(rel_time/dt_)` and `lower_idx+1`: $u=(1-\alpha)k(t_l)+\alpha k(t_l+1)$, $\alpha=(\text{rel\_time}-t_l\,dt)/dt$. Index `lower_idx+1` must be a valid timestep. |
+| `virtual interpolateFeedback_(state, goal_state, rel_time, fb_state)` | Linear interpolation between `k_` at `lower_idx=int(rel_time/dt_)` and `lower_idx+1`: $u=(1-\alpha)k(t_l)+\alpha k(t_l+1)$, $\alpha=(\text{rel time}-t_l\,dt)/dt$. Index `lower_idx+1` must be a valid timestep. |
 | `interpolateFeedback(state, goal_state, rel_time)` | Same using the internal state. |
 | `GPUSetup()`, `freeCudaMem()`, `bindToStream(stream)`, `copyToDevice(bool)` | Forward to `gpu_controller_`. |
 | `getDevicePointer()` | `gpu_controller_->feedback_d_` (pass to kernels). |

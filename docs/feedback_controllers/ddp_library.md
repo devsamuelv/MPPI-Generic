@@ -34,17 +34,17 @@ $$V_{xx,H-1}=\tfrac12(Q_f+Q_f^\top),\quad V_{x,H-1}=\nabla\ell_f(x_{H-1}),\quad 
 
 3. *Backward pass*, $k=H-2,\dots,0$ (Q-function expansion; the running cost is scaled by $\Delta t$):
 $$\begin{aligned}
-Q_x&=\Delta t\,\ell_x+\Phi_k^\top V_{x,k+1} &&(\texttt{qx\_})\\
-Q_u&=\Delta t\,\ell_u+B_k^\top V_{x,k+1} &&(\texttt{qu\_})\\
-Q_{xx}&=\Delta t\,\ell_{xx}+\Phi_k^\top V_{xx,k+1}\Phi_k &&(\texttt{qxx\_})\\
-Q_{ux}&=\Delta t\,\ell_{ux}+B_k^\top V_{xx,k+1}\Phi_k &&(\texttt{qux\_})\\
-Q_{uu}&=\Delta t\,\ell_{uu}+B_k^\top V_{xx,k+1}B_k &&(\texttt{quu\_})
+Q_x&=\Delta t\,\ell_x+\Phi_k^\top V_{x,k+1} &&(\texttt{qx })\\
+Q_u&=\Delta t\,\ell_u+B_k^\top V_{x,k+1} &&(\texttt{qu })\\
+Q_{xx}&=\Delta t\,\ell_{xx}+\Phi_k^\top V_{xx,k+1}\Phi_k &&(\texttt{qxx })\\
+Q_{ux}&=\Delta t\,\ell_{ux}+B_k^\top V_{xx,k+1}\Phi_k &&(\texttt{qux })\\
+Q_{uu}&=\Delta t\,\ell_{uu}+B_k^\top V_{xx,k+1}B_k &&(\texttt{quu })
 \end{aligned}$$
 
 > **In words:** $Q$ is the cost of "apply control $u$ now, then act optimally": this step's cost (times $\Delta t$) plus next step's value pulled back through the dynamics ($\Phi_k$, $B_k$). Subscripts denote slope ($Q_x$, $Q_u$) and curvature ($Q_{xx}$, $Q_{ux}$, $Q_{uu}$) w.r.t. state and control.
 
 Optimal affine policy $\delta u=\kappa+K\delta x$ minimising the quadratic model:
-$$K_k=-Q_{uu}^{-1}Q_{ux}\ (\texttt{Lk\_}),\qquad \kappa_k=-Q_{uu}^{-1}Q_u\ (\texttt{lk\_}),$$
+$$K_k=-Q_{uu}^{-1}Q_{ux}\ (\texttt{Lk }),\qquad \kappa_k=-Q_{uu}^{-1}Q_u\ (\texttt{lk }),$$
 
 > **In words:** minimising the quadratic $Q$ over the control change gives $\delta u=\kappa+K\delta x$: $\kappa$ is a fixed correction and $K$ the feedback gain reacting to state error. $Q_{uu}$ is the control curvature and must be invertible; a large $Q_{uu}$ gives small gains.
 
@@ -106,7 +106,7 @@ $$c(x,u,t)=(x-x_{d,t})^\top Q(x-x_{d,t})+(u-u_{d,t})^\top R(u-u_{d,t})$$
 
 > **In words:** the tracking cost at step $t$: squared deviation of the state from its target $x_{d,t}$ (weight $Q$) plus squared deviation of the control from its target $u_{d,t}$ (weight $R$).
 
-$$\nabla c=\begin{bmatrix}Q(x-x_{d,t})\\R(u-u_{d,t})\end{bmatrix},\qquad \nabla^2c=\begin{bmatrix}Q&0\\0&R\end{bmatrix}=\texttt{QR\_}$$
+$$\nabla c=\begin{bmatrix}Q(x-x_{d,t})\\R(u-u_{d,t})\end{bmatrix},\qquad \nabla^2c=\begin{bmatrix}Q&0\\0&R\end{bmatrix}=\texttt{QR }$$
 
 > **In words:** the cost's slope (gradient) and curvature (Hessian) with respect to state and control, as the backward pass needs them; $Q$ and $R$ sit on the diagonal blocks, so state and control costs are uncoupled.
 
