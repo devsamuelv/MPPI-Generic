@@ -115,7 +115,7 @@ $$
 > **In words:** the desired height $z_r$ is a blend of the previous and current waypoint heights, weighted by how close the quad is to each in the horizontal plane. The cost is $w_z$ times the squared height error $e$, plus 400 if $e$ exceeds the gate width $W$.
 
 (a dead branch `e<0` never fires).
-4. **Heading** (`computeHeadingCost`): the velocity is rotated by `Quat2DCM(q)` ($R\,v$) and the heading is $\psi_v=\operatorname{atan2}((Rv)_y,(Rv)_x)$; the bearing to the gate is $\psi_g=\operatorname{atan2}(p^c_y-y_1,\,p^c_x-y_0)$:
+4. **Heading** (`computeHeadingCost`): the velocity is rotated by `Quat2DCM(q)` ($R\,v$) and the heading is $\psi_v=\mathrm{atan2}((Rv)_y,(Rv)_x)$; the bearing to the gate is $\psi_g=\mathrm{atan2}(p^c_y-y_1,\,p^c_x-y_0)$:
 $$
 c_{head}= w_h\,\big|\mathrm{shortestAngularDistance}(\psi_g,\psi_v)\big|^{p_h}\ \text{ if } d_g>m_g,\ \text{else }0
 $$

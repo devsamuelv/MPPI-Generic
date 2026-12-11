@@ -61,7 +61,7 @@ Running average update, with $n$ = `num_iter_`: $\bar a_n=\frac{n-1}{n}\bar a_{n
 Stride of the sliding plan after a new state at time $t_s$ and last used state time $t_u$ (`dt = temp_last_state_time - temp_last_used_state_update_time`):
 
 $$
-s_{\text{last}}=\max\!\Big(\operatorname{round}\!\big(\tfrac{t_s-t_u}{\Delta t}\big),\;s_{\text{target}}\Big),
+s_{\text{last}}=\max\!\Big(\mathrm{round}\!\big(\tfrac{t_s-t_u}{\Delta t}\big),\;s_{\text{target}}\Big),
 $$
 
 > **In words:** the plan is shifted by the number of control steps that elapsed between state updates, but by at least the configured target stride.

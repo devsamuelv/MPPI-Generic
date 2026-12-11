@@ -117,7 +117,7 @@ A deprecated 3-argument `updateState(state, state_der, dt)` forwards to the 4-ar
 For each control component $i$ with deadband $d_i$, range $[l_i, h_i]$ and zero control $z_i$:
 
 $$
-u_i \leftarrow \begin{cases} z_i & |u_i| < d_i \\ u_i - d_i\,\operatorname{sign}(u_i) & \text{otherwise}\end{cases},
+u_i \leftarrow \begin{cases} z_i & |u_i| < d_i \\ u_i - d_i\,\mathrm{sign}(u_i) & \text{otherwise}\end{cases},
 \qquad
 u_i \leftarrow \min(\max(l_i, u_i), h_i)
 $$

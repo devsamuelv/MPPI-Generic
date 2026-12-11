@@ -44,11 +44,11 @@ Each list is ascending in time (front = oldest).
 * Walk from the newest element backwards to the first element $a$ with `a.time <= time`; let $b$ be the next newer element.
 * If `time` is newer than the newest sample (no later sample) → return the newest value (**hold**).
 * If `time` is older than the oldest sample → return the oldest value.
-* Otherwise, with $\alpha=\operatorname{clamp}\!\big(\frac{t-t_a}{t_b-t_a},0,1\big)$:
+* Otherwise, with $\alpha=\mathrm{clamp}\!\big(\frac{t-t_a}{t_b-t_a},0,1\big)$:
 
 $$
 v(t)=(1-\alpha)\,v_a+\alpha\,v_b\quad(\text{vectors/floats/controls}),\qquad
-q(t)=\operatorname{slerp}(q_a,q_b;\alpha)\quad(\text{quaternion}).
+q(t)=\mathrm{slerp}(q_a,q_b;\alpha)\quad(\text{quaternion}).
 $$
 
 > **In words:** between two stored samples, $\alpha$ says how far along ($0$ = first sample $a$, $1$ = second sample $b$). Vectors are blended linearly; rotations use slerp, which blends along the shortest rotation.

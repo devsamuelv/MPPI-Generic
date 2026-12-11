@@ -22,15 +22,15 @@ __host__ __device__ void gemm1(const T* A, const T* B, T* C, T alpha = 1, T beta
 ```
 Computes
 
-$$C \leftarrow \alpha\,\operatorname{op}(A)\operatorname{op}(B)+\beta C,$$
+$$C \leftarrow \alpha\,\mathrm{op}(A)\mathrm{op}(B)+\beta C,$$
 
-> **In words:** general matrix multiply: multiply $A$ and $B$ (each optionally transposed by $\operatorname{op}$), scale by $\alpha$, and add $\beta$ times the existing $C$. With $\alpha=1,\beta=0$ it is plain $C=AB$.
+> **In words:** general matrix multiply: multiply $A$ and $B$ (each optionally transposed by $\mathrm{op}$), scale by $\alpha$, and add $\beta$ times the existing $C$. With $\alpha=1,\beta=0$ it is plain $C=AB$.
 
-with $\operatorname{op}(A)\in\mathbb R^{M\times K}$, $\operatorname{op}(B)\in\mathbb R^{K\times N}$, $C\in\mathbb R^{M\times N}$ column-major. `A` is stored as $M\times K$ when `A_OP==NONE` (leading dim $M$) and as $K\times M$ column-major when `TRANSPOSE` (accessed via `rowMajorIndex(m,k,K)`); `B` is $K\times N$ (`NONE`, leading dim $K$) or $N\times K$ (`TRANSPOSE`, leading dim $N$).
+with $\mathrm{op}(A)\in\mathbb R^{M\times K}$, $\mathrm{op}(B)\in\mathbb R^{K\times N}$, $C\in\mathbb R^{M\times N}$ column-major. `A` is stored as $M\times K$ when `A_OP==NONE` (leading dim $M$) and as $K\times M$ column-major when `TRANSPOSE` (accessed via `rowMajorIndex(m,k,K)`); `B` is $K\times N$ (`NONE`, leading dim $K$) or $N\times K$ (`TRANSPOSE`, leading dim $N$).
 
 Parallelisation: the $M\cdot N$ output elements are distributed over threads via `getParallel1DIndex<P_DIR>` (output `p` ↔ `(m,n)=unravelColumnMajor(p,M)`); each thread computes one dot product of length $K$:
 
-$$C_{mn} = \alpha\sum_{k=0}^{K-1}\operatorname{op}(A)_{mk}\operatorname{op}(B)_{kn}+\beta C_{mn}.$$
+$$C_{mn} = \alpha\sum_{k=0}^{K-1}\mathrm{op}(A)_{mk}\mathrm{op}(B)_{kn}+\beta C_{mn}.$$
 
 > **In words:** each output entry is the dot product of row $m$ of $A$ with column $n$ of $B$, scaled by $\alpha$, plus $\beta$ times the old entry.
 

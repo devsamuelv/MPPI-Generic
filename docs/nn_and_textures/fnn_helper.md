@@ -16,7 +16,7 @@ with $\sigma=\tanh$ (`mppi::nn::tanh`), $W_l\in\mathbb{R}^{n_{l+1}\times n_l}$ s
 
 `computeGrad` returns the Jacobian $A=\partial h_{L-1}/\partial h_0\in\mathbb{R}^{n_{L-1}\times n_0}$ by backprop using the cached pre-activations $z_l=W_lh_l+b_l$ (`weighted_in_`):
 
-$$A=\Bigl(\prod\nolimits\; \operatorname{diag}(1-\tanh^2 z_l)\,W_l\Bigr)\ \text{(in reverse layer order)}$$
+$$A=\Bigl(\prod\nolimits\; \mathrm{diag}(1-\tanh^2 z_l)\,W_l\Bigr)\ \text{(in reverse layer order)}$$
 
 > **In words:** The Jacobian says how much each output changes per unit change of each input. It is found by chain rule: multiply the layer weights, each scaled by $1-\tanh^2$ (the slope of the squashing at that point), working from output back to input.
 

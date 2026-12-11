@@ -213,7 +213,7 @@ After each optimisation iteration the controller records (struct `freeEnergyEsti
 
 $$
 \hat{\mathcal F} = \rho - \lambda\log\!\Big(\tfrac1K\sum_k w_k\Big),\qquad
-\widehat{\operatorname{Var}} = \lambda\Big(\tfrac1K\sum_k w_k^{2}-\big(\tfrac1K\sum_k w_k\big)^2\Big)
+\widehat{\mathrm{Var}} = \lambda\Big(\tfrac1K\sum_k w_k^{2}-\big(\tfrac1K\sum_k w_k\big)^2\Big)
 $$
 
 > **In words:** health indicators of one update. $\hat{\mathcal F}$ is the soft-minimum cost of the batch (the same
@@ -222,7 +222,7 @@ $$
 
 plus `normalizerPercent` $=\eta/K$ (an effective-sample-size proxy: values near 0 mean few samples carry weight) and
 `increase` (current baseline minus previous baseline). The "modified variance" term is computed in code as
-$\lambda(\omega+\tfrac12\omega^2)$ with $\omega=\widehat{\operatorname{Var}}/(\bar w\sqrt{K})$; the source marks the
+$\lambda(\omega+\tfrac12\omega^2)$ with $\omega=\widehat{\mathrm{Var}}/(\bar w\sqrt{K})$; the source marks the
 motivation of this term as unresolved (`TODO`).
 
 ## 6. Receding horizon operation

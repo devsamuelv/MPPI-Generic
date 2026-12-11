@@ -25,7 +25,7 @@ $$
 Integration (`updateState`, host and device):
 
 $$
-x_{t+1} = x_t + \dot x\,\Delta t,\qquad \psi_{t+1} = \operatorname{normalizeAngle}(\psi_t + \omega\,\Delta t)
+x_{t+1} = x_t + \dot x\,\Delta t,\qquad \psi_{t+1} = \mathrm{normalizeAngle}(\psi_t + \omega\,\Delta t)
 $$
 
 > **In words:** One Euler step: advance each quantity by its rate times the time step $\Delta t$; heading is then wrapped back into $[-\pi,\pi]$ so $359^\circ$ and $-1^\circ$ are treated as the same angle.

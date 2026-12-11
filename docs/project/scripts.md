@@ -41,7 +41,7 @@ Referenced from C++ through `test_load_nn_file` / `test_compute_nn_file` in the 
 |---|---|---|
 | `track_map.npz` | $10\times20$ at 2 | channels are a counter $c$, $10c$, $100c$, $1000c$ – checks load order/indexing; bounds $x\in[-5,5]$, $y\in[-10,10]$ |
 | `track_map_standard.npz` | $30\times30$ at 20 | `channel0` $=\lvert H/2-y\rvert + x/W$; bounds $x\in[-13,17]$, $y\in[-10,20]$; other channels 0 |
-| `track_map_robust.npz` | $70\times55$ at 20 | `channel0` = 1.0 where $x>50$ or $x<15$, 0.6 where $x>40$ or $x<25$; `channel1` $=\lvert H/2-y\rvert + x/W$; `channel2` $=x$; `channel3` $=\operatorname{atan2}(y,x)$; bounds $x\in[-25,45]$, $y\in[-50,5]$ |
+| `track_map_robust.npz` | $70\times55$ at 20 | `channel0` = 1.0 where $x>50$ or $x<15$, 0.6 where $x>40$ or $x<25$; `channel1` $=\lvert H/2-y\rvert + x/W$; `channel2` $=x$; `channel3` $=\mathrm{atan2}(y,x)$; bounds $x\in[-25,45]$, $y\in[-50,5]$ |
 
 Consumed via `test_map_file`, `standard_test_map_file`, `robust_test_map_file` in `autorally_test_map.h` by the AutoRally cost tests.
 

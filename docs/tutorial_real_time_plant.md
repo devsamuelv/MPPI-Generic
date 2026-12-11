@@ -45,7 +45,7 @@ sequenceDiagram
 state stamped $t_u$, the plan is first shifted by
 
 $$
-s=\max\!\Big(\operatorname{round}\!\big(\tfrac{t_s-t_u}{\Delta t}\big),\; s_{\text{target}}\Big)
+s=\max\!\Big(\mathrm{round}\!\big(\tfrac{t_s-t_u}{\Delta t}\big),\; s_{\text{target}}\Big)
 $$
 
 > **In words:** shift the plan by the number of controller steps ($\Delta t$ = the controller's time step) that really

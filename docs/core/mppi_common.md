@@ -63,18 +63,18 @@ This is the $q$-exponential ("Tsallis") weighting used by the Tsallis/CEM shapin
 $$
 \bar w=\frac1K\sum_k \tilde w_k,\qquad
 \hat F=-\lambda\ln\bar w+\rho,\qquad
-\operatorname{Var}(\hat F)=\lambda\Big(\frac1K\sum_k\tilde w_k^2-\bar w^2\Big)
+\mathrm{Var}(\hat F)=\lambda\Big(\frac1K\sum_k\tilde w_k^2-\bar w^2\Big)
 $$
 
-> **In words:** these are statistics of the weights. $\bar w$ is their mean, $\hat F$ is a log-mean-exp estimate of the "free energy" (a soft minimum of the sampled costs), and $\operatorname{Var}(\hat F)$ is how spread out the weights are.
+> **In words:** these are statistics of the weights. $\bar w$ is their mean, $\hat F$ is a log-mean-exp estimate of the "free energy" (a soft minimum of the sampled costs), and $\mathrm{Var}(\hat F)$ is how spread out the weights are.
 
 $$
-\beta=\frac{\operatorname{Var}(\hat F)}{\bar w\sqrt K},\qquad \hat F_{\text{mod}}=\lambda\Big(\beta+\tfrac12\beta^2\Big).
+\beta=\frac{\mathrm{Var}(\hat F)}{\bar w\sqrt K},\qquad \hat F_{\text{mod}}=\lambda\Big(\beta+\tfrac12\beta^2\Big).
 $$
 
 > **In words:** $\beta$ is the spread relative to the mean, scaled by $\sqrt K$, so it shrinks as more samples are used. $\hat F_{\text{mod}}$ turns it into a correction term that is large when the weights are dominated by a few samples.
 
-Mapping: `free_energy` $=\hat F$, `free_energy_var` $=\operatorname{Var}(\hat F)$, `free_energy_modified` $=\hat F_{\text{mod}}$. (Source comment: "TODO Figure out the point of the following lines" for $\hat F_{\text{mod}}$; note the variance as coded multiplies by $\lambda$, not $\lambda^2$.)
+Mapping: `free_energy` $=\hat F$, `free_energy_var` $=\mathrm{Var}(\hat F)$, `free_energy_modified` $=\hat F_{\text{mod}}$. (Source comment: "TODO Figure out the point of the following lines" for $\hat F_{\text{mod}}$; note the variance as coded multiplies by $\lambda$, not $\lambda^2$.)
 
 ## Thread-block layout
 

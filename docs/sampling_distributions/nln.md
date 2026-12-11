@@ -12,7 +12,7 @@ Uses plain `GaussianParams` (no extra fields): `NLNDistribution<DYN_PARAMS_T>` d
 * `setParams(params, sync)` overrides the base: if any `std_dev` entry for the current distribution count changed, `calculateLogMeanAndVariance()` is re-run.
 * `calculateLogMeanAndVariance()` fills host vectors `log_noise_mean_`, `log_noise_std_dev_` ($C\cdot D$ entries) with
 $$
-\mathbb E[L]=e^{s^2/2},\qquad \sqrt{\operatorname{Var}}=\sqrt{e^{s^2}\,(e^{s^2}-1)}
+\mathbb E[L]=e^{s^2/2},\qquad \sqrt{\mathrm{Var}}=\sqrt{e^{s^2}\,(e^{s^2}-1)}
 $$
 
 > **In words:** mean and spread of a log-normal factor $L$ (always positive; its logarithm is normal with std $s$). The mean is slightly above 1 (about 1.13 for $s=0.5$) and the right tail gets heavier as $s$ grows.

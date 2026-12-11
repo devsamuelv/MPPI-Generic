@@ -57,7 +57,7 @@ $$
 | `QuatSubtract(float q_1[4], float q_2[4], float q_3[4])` | **device only** | $q_3=q_2\otimes q_1^{-1}$ (rotation taking $q_1$ to $q_2$), normalised. Non-const params. |
 | `QuatSubtract(Eigen::Quaternionf q_1, q_2, q_3&)` | both | `q_3 = q_2 * q_1.inverse()`. |
 | `Euler2QuatNWU(r,p,y, q)` | `float`+`float[4]` and `float`+`Eigen::Quaternionf&`: both; `double`+`double[4]`: **device only** | With half angles $c_\phi=\cos\frac\phi2$ etc.: $w=c_\phi c_\theta c_\psi+s_\phi s_\theta s_\psi$, $x=s_\phi c_\theta c_\psi-c_\phi s_\theta s_\psi$, $y=c_\phi s_\theta c_\psi+s_\phi c_\theta s_\psi$, $z=c_\phi c_\theta s_\psi-s_\phi s_\theta c_\psi$. On device the half angles are wrapped with `angle_utils::normalizeAngle` and evaluated with fast `__sincosf`; on host `sincosf` is used. Meaning: converts roll/pitch/yaw angles into the equivalent single quaternion rotation. |
-| `Quat2EulerNWU(q, r, p, y)` (`float[4]` or `Eigen::Quaternionf`) | both | $\phi=\operatorname{atan2}(2(zy+wx),\,w^2+z^2-y^2-x^2)$, $\theta=-\arcsin\!\big(\operatorname{clamp}(2(xz-wy),-1,1)\big)$, $\psi=\operatorname{atan2}(2(yx+zw),\,w^2+x^2-y^2-z^2)$. The clamp prevents NaNs from round-off. Meaning: recovers roll, pitch, yaw angles from a quaternion (inverse of the conversion above). |
+| `Quat2EulerNWU(q, r, p, y)` (`float[4]` or `Eigen::Quaternionf`) | both | $\phi=\mathrm{atan2}(2(zy+wx),\,w^2+z^2-y^2-x^2)$, $\theta=-\arcsin\!\big(\mathrm{clamp}(2(xz-wy),-1,1)\big)$, $\psi=\mathrm{atan2}(2(yx+zw),\,w^2+x^2-y^2-z^2)$. The clamp prevents NaNs from round-off. Meaning: recovers roll, pitch, yaw angles from a quaternion (inverse of the conversion above). |
 | `Quat2DCM(const float q[4], float M[3][3])` | both | Standard rotation matrix $M_{00}=w^2+x^2-y^2-z^2$, $M_{01}=2(xy-wz)$, $M_{02}=2(xz+wy)$, … assuming unit $q$. |
 | `Quat2DCM(const Eigen::Quaternionf&, Eigen::Ref<Eigen::Matrix3f>)` | host (not `__device__`) | `q.toRotationMatrix()`. |
 | `omega2edot(p,q,r, e[4], ed[4])` | device only (float array) / host (Eigen) | Quaternion kinematics $\dot e=\tfrac12\,e\otimes(0,p,q,r)$ for body rates $\omega=(p,q,r)$; each component is e.g. $\dot e_0=\tfrac12(-pe_1-qe_2-re_3)$. |
@@ -101,11 +101,11 @@ $$x_{world}=x_{body}+R\,o$$
 
 | Function | Formula |
 |---|---|
-| `double normalCDF(double x)` (host+device) | $\Phi(x)=\tfrac12\operatorname{erfc}(-x/\sqrt2)$. Meaning: probability that a standard normal variable is below $x$. |
+| `double normalCDF(double x)` (host+device) | $\Phi(x)=\tfrac12\mathrm{erfc}(-x/\sqrt2)$. Meaning: probability that a standard normal variable is below $x$. |
 | `std::vector<double> calculateCk(size_t steps)` | Series coefficients $c_0=1$, $c_k=\sum_{m=0}^{k-1}\frac{c_mc_{k-1-m}}{(m+1)(2m+1)}$ cached in a function-local `static` vector (not thread-safe). Meaning: constants of the power series used to approximate the inverse error function. |
-| `double inverseErrorFunc(double x, int num_precision=5)` | $\operatorname{erf}^{-1}(x)=\sum_{k=0}^{n}\frac{c_k}{2k+1}\left(\tfrac{\sqrt\pi}{2}x\right)^{2k+1}$ evaluated with Horner's method. Accuracy degrades as $\lvert x\rvert\to1$. Meaning: the value whose error function equals $x$, via a truncated series. |
+| `double inverseErrorFunc(double x, int num_precision=5)` | $\mathrm{erf}^{-1}(x)=\sum_{k=0}^{n}\frac{c_k}{2k+1}\left(\tfrac{\sqrt\pi}{2}x\right)^{2k+1}$ evaluated with Horner's method. Accuracy degrades as $\lvert x\rvert\to1$. Meaning: the value whose error function equals $x$, via a truncated series. |
 | `inverseErrorFuncSlow` | same series with explicit `pow` (reference implementation). |
-| `inverseNormalCDF(x, num_precision=10)` | $\Phi^{-1}(x)=\sqrt2\,\operatorname{erf}^{-1}(2x-1)$. Meaning: the value below which a standard normal falls with probability $x$ (a quantile). |
+| `inverseNormalCDF(x, num_precision=10)` | $\Phi^{-1}(x)=\sqrt2\,\mathrm{erf}^{-1}(2x-1)$. Meaning: the value below which a standard normal falls with probability $x$ (a quantile). |
 | `inverseNormalCDFSlow` | same using the slow erf⁻¹. |
 
 Note: `calculateCk` resizes the cache to `steps` elements but then writes `c_vec[steps]` (loop `k <= steps`), which is one past the end — callers should be aware (potential out-of-bounds; source oddity).

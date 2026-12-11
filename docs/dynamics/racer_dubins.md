@@ -138,13 +138,13 @@ and indexes `c_t[k]`, `c_b[k]`, `c_v[k]` (and `Q_x_v[k]`) with it. The `0.2` con
 With $u_t$ = `control[THROTTLE_BRAKE]`, $u_s$ = `control[STEER_CMD]`, $e = [u_t<0](-u_t) - b$ (the gap between the brake demanded by the pedal and the current brake state):
 
 $$
-\dot b = \operatorname{clamp}\!\big(k_b^{\pm}\, e,\; -\texttt{max brake rate neg},\; \texttt{max brake rate pos}\big)
+\dot b = \mathrm{clamp}\!\big(k_b^{\pm}\, e,\; -\texttt{max brake rate neg},\; \texttt{max brake rate pos}\big)
 $$
 
 > **In words:** The brake actuator lags the pedal: the brake state $b$ chases the commanded brake $-u_t$ at a rate proportional to the gap $e$ (gain $k_b^{\pm}$), with the rate capped so it cannot jump instantly.
 
 $$
-\dot v = [u_t \ge 0]\, c_{t,0}\, u_t\, g_s + c_{b,0}\, b\,\big(-\operatorname{sgn}(v)\big) - c_{v,0}\, v + c_0
+\dot v = [u_t \ge 0]\, c_{t,0}\, u_t\, g_s + c_{b,0}\, b\,\big(-\mathrm{sgn}(v)\big) - c_{v,0}\, v + c_0
 $$
 
 > **In words:** Acceleration (rate of change of speed $v$) is throttle thrust, plus brake deceleration opposing the motion direction, minus linear drag, plus a constant offset $c_0$. $[\cdot]$ is 1 if true, else 0.
@@ -157,7 +157,7 @@ $$
 > **In words:** Bicycle-model kinematics: the heading $\psi$ turns faster with speed and with the front wheel angle $\delta=\sigma/s$ (shaft angle over steering ratio), and shrinks for a longer wheelbase $L$. The car moves along its heading: $\dot x=v\cos\psi$, $\dot y=v\sin\psi$.
 
 $$
-\dot\sigma = \operatorname{clamp}\big(k_s (c_u u_s - \sigma),\; -\dot\sigma_{\max},\; \dot\sigma_{\max}\big)
+\dot\sigma = \mathrm{clamp}\big(k_s (c_u u_s - \sigma),\; -\dot\sigma_{\max},\; \dot\sigma_{\max}\big)
 $$
 
 > **In words:** Steering is a first-order lag: the shaft angle $\sigma$ moves toward the target $c_u u_s$ (command times scale) at a speed proportional to the remaining error, limited to $\pm\dot\sigma_{\max}$.
@@ -195,8 +195,8 @@ $$
 Body-frame wheel points (hard-coded): front $(2.981, \pm0.737, 0)$, rear $(0, \pm0.737, 0)$. Each is mapped to the world with `mppi::math::bodyOffsetToWorldPoseEuler` using the *incoming* `roll`, `pitch` and the given `yaw`; then, with $h_{FL},h_{FR},h_{RL},h_{RR}$ the sampled heights (`queryTextureAtWorldPose(0, p)`):
 
 $$
-\phi = \tfrac12\Big[\arcsin\tfrac{\operatorname{clip}(h_{FL}-h_{FR})}{2\cdot0.737} + \arcsin\tfrac{\operatorname{clip}(h_{RL}-h_{RR})}{2\cdot0.737}\Big],\quad
-\theta = \tfrac12\Big[\arcsin\tfrac{\operatorname{clip}(h_{RL}-h_{FL})}{2.981} + \arcsin\tfrac{\operatorname{clip}(h_{RR}-h_{FR})}{2.981}\Big]
+\phi = \tfrac12\Big[\arcsin\tfrac{\mathrm{clip}(h_{FL}-h_{FR})}{2\cdot0.737} + \arcsin\tfrac{\mathrm{clip}(h_{RL}-h_{RR})}{2\cdot0.737}\Big],\quad
+\theta = \tfrac12\Big[\arcsin\tfrac{\mathrm{clip}(h_{RL}-h_{FL})}{2.981} + \arcsin\tfrac{\mathrm{clip}(h_{RR}-h_{FR})}{2.981}\Big]
 $$
 
 > **In words:** Roll $\phi$ (sideways tilt) comes from the left/right height differences of the four wheel contact points divided by the track width ($2\cdot0.737$ m); pitch $\theta$ (nose up/down) comes from rear-minus-front height differences over the wheelbase (2.981 m). Left and right (or front and rear) estimates are averaged.
@@ -243,11 +243,11 @@ The roll difference is clipped to $\pm1.472$ and the pitch difference to $\pm2.9
 
 ### 4.3 Dynamics
 
-Throttle/brake (`computeParametricAccelDeriv`), with $b_c = \operatorname{clamp}(b, 0, 0.25)$ and regime $k$ (§2.4):
+Throttle/brake (`computeParametricAccelDeriv`), with $b_c = \mathrm{clamp}(b, 0, 0.25)$ and regime $k$ (§2.4):
 
 $$
 \text{if } \lvert v\rvert>0.2:\;
-T = c_{t,k}\,u_t,\;\; B = -c_{b,k}\,b_c\operatorname{sgn}(v)
+T = c_{t,k}\,u_t,\;\; B = -c_{b,k}\,b_c\mathrm{sgn}(v)
 $$
 
 > **In words:** While moving ($|v|>0.2$), thrust $T$ is the throttle times its gain, and braking $B$ is the (limited) brake state times its gain, always pushing against the direction of travel.
@@ -260,7 +260,7 @@ $$
 > **In words:** At near-standstill, throttle below the dead-zone $u_{\min}$ does nothing, and braking acts as a damper proportional to $v$ instead, avoiding chatter around zero speed.
 
 $$
-\dot v = \operatorname{clamp}\!\big([u_t\ge0]\,g_s\,T + B - c_{v,k} v + c_0,\; \pm a_{\max}\big) \;-\; g\sin\theta \quad(\text{only if } \lvert\theta\rvert<\pi/2)
+\dot v = \mathrm{clamp}\!\big([u_t\ge0]\,g_s\,T + B - c_{v,k} v + c_0,\; \pm a_{\max}\big) \;-\; g\sin\theta \quad(\text{only if } \lvert\theta\rvert<\pi/2)
 $$
 
 > **In words:** Net acceleration is thrust plus brake minus drag plus offset, clamped to $\pm a_{\max}$, then corrected for slope: driving uphill ($\theta>0$) slows the car by $|g|\sin\theta$.
@@ -397,7 +397,7 @@ With $\sigma$ = `STEER_ANGLE`, $\omega_\sigma$ = `STEER_ANGLE_RATE`:
 
 $$
 a_p = k_s\,(c_u u_s - \sigma),\qquad
-\dot\omega_{p} = \operatorname{clamp}\!\big((a_p - \omega_\sigma)\,k_a - \omega_\sigma\,k_d,\;\pm\dot\sigma_{\max}\big)
+\dot\omega_{p} = \mathrm{clamp}\!\big((a_p - \omega_\sigma)\,k_a - \omega_\sigma\,k_d,\;\pm\dot\sigma_{\max}\big)
 $$
 
 > **In words:** Parametric steering: $a_p$ is the first-order target rate (as in §3.2). The shaft rate $\omega_\sigma$ is then pulled toward it with gain $k_a$ and damped by $k_d$, giving a second-order response (acceleration $\dot\omega_p$, clamped).
@@ -588,7 +588,7 @@ $$
 With $e=[u_t<0](-u_t)-b$:
 
 $$
-\dot b = \operatorname{clamp}\!\Big([e>0]\,(p_0 e + p_1 e\lvert e\rvert) + [e<0]\,(n_0 e + n_1 e\lvert e\rvert),\;-\texttt{max brake rate neg},\;\texttt{max brake rate pos}\Big)
+\dot b = \mathrm{clamp}\!\Big([e>0]\,(p_0 e + p_1 e\lvert e\rvert) + [e<0]\,(n_0 e + n_1 e\lvert e\rvert),\;-\texttt{max brake rate neg},\;\texttt{max brake rate pos}\Big)
 $$
 
 > **In words:** Brake lag as in §3.2, but the response is quadratic in the gap $e$ (stronger for big commands), with separate coefficients for pressing ($p$) and releasing ($n$); the result is clamped to the maximum brake rates.
@@ -625,7 +625,7 @@ $$
 
 ### 7.6 Uncertainty LSTM and `computeQ`
 
-Inputs (12 values; same idea as the mean network plus roll and the physics accelerations): rows 0–7 as above, 8 = $\sin(\text{STATIC ROLL})$, 9 = $\sin(\text{STATIC PITCH})$, 10 = $\dot v$, 11 = $\dot\psi$. The raw outputs are transformed per element $q_j = \lvert\operatorname{sigmoid}(o_j)\,\text{unc scale}_j\rvert$ (the host comment says "TODO need to sigmoid and scale", but the code does it in the shared tail), then
+Inputs (12 values; same idea as the mean network plus roll and the physics accelerations): rows 0–7 as above, 8 = $\sin(\text{STATIC ROLL})$, 9 = $\sin(\text{STATIC PITCH})$, 10 = $\dot v$, 11 = $\dot\psi$. The raw outputs are transformed per element $q_j = \lvert\mathrm{sigmoid}(o_j)\,\text{unc scale}_j\rvert$ (the host comment says "TODO need to sigmoid and scale", but the code does it in the shared tail), then
 
 $$
 Q_{vv} = q_0 + \big(c_{b,k}\,(k{=}0 ? v : 1)\big)^2 q_4 \;[+\,q_5 \text{ if output dim}=7]

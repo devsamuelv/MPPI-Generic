@@ -61,7 +61,7 @@ $$
 Integration (`updateState`, host and device): Euler step from the base class, then
 
 $$
-q_{t+1} \leftarrow \frac{q_{t+1}}{\lVert q_{t+1}\rVert\,\operatorname{sign}(q_w)}
+q_{t+1} \leftarrow \frac{q_{t+1}}{\lVert q_{t+1}\rVert\,\mathrm{sign}(q_w)}
 $$
 
 > **In words:** After each Euler step the quaternion is rescaled to length 1 (so it stays a valid rotation) and its sign is chosen so $q_w\ge 0$, since $q$ and $-q$ describe the same attitude.

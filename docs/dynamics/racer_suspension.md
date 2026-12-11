@@ -77,7 +77,7 @@ Notation: $p$ = `P_I_*` position, $v$ = `V_I_*`, $R=R(q)$ body→inertial, $\ome
 **Engine.** $v_x = (R^\top v)_x$, $u_{th}=\max(0,u_t)$, $u_{br}=\max(0,-u_t)$:
 
 $$
-a = c_t\,u_{th} - \operatorname{copysign}(c_b\,u_{br},\, v_x) - c_v\,v_x + c_0,\qquad F_{prop} = m\,a
+a = c_t\,u_{th} - \mathrm{copysign}(c_b\,u_{br},\, v_x) - c_v\,v_x + c_0,\qquad F_{prop} = m\,a
 $$
 
 > **In words:** Forward acceleration $a$ is throttle ($c_t u_{th}$) minus braking (opposing the current motion, $c_b u_{br}$) minus linear drag ($c_v v_x$) plus a constant offset; multiplying by mass $m$ gives the propulsion force. $v_x$ is forward speed.
@@ -110,11 +110,11 @@ $$
 
 > **In words:** Ackermann steering: the inner and outer front wheels turn by slightly different angles ($L$ wheelbase, $w$ track width) so both roll around the same turn centre. Rear wheels do not steer.
 
-6. Contact frame: $n^B = R^\top n$, wheel direction $d = (\cos\delta_i,\sin\delta_i,0)$, $s = \operatorname{normalize}(n^B\times d)$, $t = s\times n^B$, $R_{C\to B} = [t\;s\;n^B]$. Contact velocity $\dot p^{c,B} = R^\top(\dot p^{w,I}_x,\dot p^{w,I}_y,\dot h_i)$, $v_t = t\cdot\dot p^{c,B}$, $v_s = s\cdot\dot p^{c,B}$.
+6. Contact frame: $n^B = R^\top n$, wheel direction $d = (\cos\delta_i,\sin\delta_i,0)$, $s = \mathrm{normalize}(n^B\times d)$, $t = s\times n^B$, $R_{C\to B} = [t\;s\;n^B]$. Contact velocity $\dot p^{c,B} = R^\top(\dot p^{w,I}_x,\dot p^{w,I}_y,\dot h_i)$, $v_t = t\cdot\dot p^{c,B}$, $v_s = s\cdot\dot p^{c,B}$.
 7. Friction forces (Stribeck, `stribeck_friction(v, mu_s, v_slip, &dmu/dv)`):
 
 $$
-\mu_s = \operatorname{clamp}\!\Big(\mu\,\frac{v_s}{v_{slip}},\,-\mu,\,\mu\Big),\qquad f_s = -\mu_s f_n,\qquad f_t = \operatorname{clamp}\!\Big(\frac{F_{prop}}{4},\,-\mu f_n,\,\mu f_n\Big)
+\mu_s = \mathrm{clamp}\!\Big(\mu\,\frac{v_s}{v_{slip}},\,-\mu,\,\mu\Big),\qquad f_s = -\mu_s f_n,\qquad f_t = \mathrm{clamp}\!\Big(\frac{F_{prop}}{4},\,-\mu f_n,\,\mu f_n\Big)
 $$
 
 > **In words:** Sideways friction is proportional to sideways slip speed $v_s$ until it saturates at the friction coefficient $\mu$ (Stribeck), then scaled by the wheel's normal load $f_n$. The forward force is a quarter of the propulsion, limited by what grip $\mu f_n$ allows.
@@ -132,7 +132,7 @@ $$
 > **In words:** Newton's laws for the whole car: position changes at velocity; acceleration is the summed wheel forces (rotated to world) over mass plus gravity; the quaternion $q$ evolves with the body rotation rate $\omega$.
 
 $$
-\dot\omega = J^{-1}\big(J\omega\times\omega + \tau^B\big),\qquad J=\operatorname{diag}(J_{xx},J_{yy},J_{zz}).
+\dot\omega = J^{-1}\big(J\omega\times\omega + \tau^B\big),\qquad J=\mathrm{diag}(J_{xx},J_{yy},J_{zz}).
 $$
 
 > **In words:** Euler's rotation equation: the spin rate $\omega$ changes due to the wheel-force torques $\tau^B$ and the gyroscopic term $J\omega\times\omega$, divided by the inertia $J$ (resistance to rotation about each axis).

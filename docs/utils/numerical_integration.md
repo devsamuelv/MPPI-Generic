@@ -39,6 +39,6 @@ All `__host__ __device__` `float` functions (includes `math_utils.h` for `SQ`).
 | `tanh_vel_scale(state, vel, c[2])` | $\text{state}\cdot c_1\tanh(\text{vel}\cdot c_0)$ |
 | `tanh_scale(state, c[2])` | $c_1\tanh(\text{state}\cdot c_0)$ |
 | `tanhshrink(x)` | $x-\tanh x$ |
-| `tanhshrink_scale(x, scale)` | $s\,\operatorname{tanhshrink}(x/s)$ |
+| `tanhshrink_scale(x, scale)` | $s\,\mathrm{tanhshrink}(x/s)$ |
 
 These are used by the neural-network helpers ([`../nn_and_textures/README.md`](../nn_and_textures/README.md)) and by learned dynamics.

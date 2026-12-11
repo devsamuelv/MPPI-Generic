@@ -91,8 +91,8 @@ Constructor overrides of inherited fields: `c_t[0]=2.73`, `c_t[1]=0.15`, `c_t[2]
 Brake state (asymmetric first-order, clamped) and steering (first order, clamped) — identical to [racer_dubins.md](racer_dubins.md) §3.2 (`computeParametricDelayDeriv`, `computeParametricSteerDeriv`); only the device path calls them:
 
 $$
-e = [u_t<0](-u_t)-b,\quad \dot b = \operatorname{clamp}\!\big(k_b^\pm e,\,-b^{-}_{\max},\,b^{+}_{\max}\big),\quad
-\dot\sigma = \operatorname{clamp}\!\big(k_s(c_u u_s-\sigma),\pm\dot\sigma_{\max}\big)
+e = [u_t<0](-u_t)-b,\quad \dot b = \mathrm{clamp}\!\big(k_b^\pm e,\,-b^{-}_{\max},\,b^{+}_{\max}\big),\quad
+\dot\sigma = \mathrm{clamp}\!\big(k_s(c_u u_s-\sigma),\pm\dot\sigma_{\max}\big)
 $$
 
 > **In words:** Brake state $b$ chases the pressed brake pedal $-u_t$ (when $u_t<0$) at a limited rate, and the steering angle $\sigma$ chases the commanded angle $c_u u_s$ at gain $k_s$ with limited speed: both are slow actuators with rate clamps.
@@ -158,10 +158,10 @@ flowchart TD
 
 $$
 \text{BASELINK VEL B Y} = v_y,\quad \text{ACCEL Y} = \dot v_y,\quad \text{OMEGA Z} = \omega,\quad
-\text{TOTAL VELOCITY} = \operatorname{sign}(v_x)\sqrt{v_x^2+v_y^2}.
+\text{TOTAL VELOCITY} = \mathrm{sign}(v_x)\sqrt{v_x^2+v_y^2}.
 $$
 
-> **In words:** The reported outputs are overwritten with sideways speed, sideways acceleration, yaw rate, and a signed total speed $\operatorname{sign}(v_x)\sqrt{v_x^2+v_y^2}$, so total speed is negative when reversing.
+> **In words:** The reported outputs are overwritten with sideways speed, sideways acceleration, yaw rate, and a signed total speed $\mathrm{sign}(v_x)\sqrt{v_x^2+v_y^2}$, so total speed is negative when reversing.
 
 **Device `step`**: same order using `params_p` from shared memory (`SHARED_MEM_REQUEST_GRD_BYTES != 0`) or `this->params_`; the per-thread `SharedBlock` array (`sb_mem[threadIdx.x + blockDim.x*threadIdx.z]`) is located after the 16-byte-aligned grid region. The four output overrides are distributed by `tdy == O_INDEX(...) % blockIdx.y` — a source oddity (`blockIdx.y` is typically 0/1, so this expression is suspect; it divides by `blockIdx.y`); treat device outputs `BASELINK_VEL_B_Y`, `ACCEL_Y`, `OMEGA_Z`, `TOTAL_VELOCITY` with caution.
 

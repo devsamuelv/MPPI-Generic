@@ -10,10 +10,10 @@ Input $x_t\in\mathbb{R}^{\text{INPUT DIM}}$, hidden $h_{t-1}$, cell $c_{t-1}\in\
 
 $$
 \begin{aligned}
-i_t &= \operatorname{sigmoid}(W_{ii}x_t + W_{im}h_{t-1} + b_i)\\
-f_t &= \operatorname{sigmoid}(W_{fi}x_t + W_{fm}h_{t-1} + b_f)\\
+i_t &= \mathrm{sigmoid}(W_{ii}x_t + W_{im}h_{t-1} + b_i)\\
+f_t &= \mathrm{sigmoid}(W_{fi}x_t + W_{fm}h_{t-1} + b_f)\\
 g_t &= \tanh(W_{ci}x_t + W_{cm}h_{t-1} + b_c)\\
-o_t &= \operatorname{sigmoid}(W_{oi}x_t + W_{om}h_{t-1} + b_o)\\
+o_t &= \mathrm{sigmoid}(W_{oi}x_t + W_{om}h_{t-1} + b_o)\\
 c_t &= i_t\odot g_t + f_t\odot c_{t-1}\\
 h_t &= o_t\odot\tanh(c_t)
 \end{aligned}
